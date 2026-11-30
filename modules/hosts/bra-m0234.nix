@@ -18,6 +18,7 @@ let
 
     # apps
     "darwin-karabiner"
+    "neovim"
   ];
 
   darwinModules = filterModules (inputs.self.darwinModules or { }) wantedModules;
@@ -102,7 +103,6 @@ in
         gnupg
         lazygit
         lima
-        neovim
         qemu
         tmux
       ];
@@ -118,11 +118,6 @@ in
           executable = true;
           source = ../../dotfiles/code;
         };
-        home.file.".local/bin/nvim-reloadable" = {
-          executable = true;
-          source = ../../dotfiles/nvim-reloadable;
-        };
-        home.file.".config/nvim/init.lua".source = ../../dotfiles/nvim/init.lua;
         home.file.".gitconfig".source = ../../dotfiles/gitconfig;
         home.file.".gitconfig.mercedes".source = ../../dotfiles/gitconfig.mercedes;
         home.file.".ssh/config" = {
