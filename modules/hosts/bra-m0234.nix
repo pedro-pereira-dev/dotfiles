@@ -56,6 +56,10 @@ in
         shell = pkgs.bashInteractive;
       };
 
+      system.activationScripts.postActivation.text = ''
+        dscl . -create /Users/${username} UserShell ${pkgs.bashInteractive}/bin/bash
+      '';
+
       fonts.packages = with pkgs; [
         nerd-fonts.code-new-roman
       ];
@@ -108,6 +112,17 @@ in
       home-manager.users.${username} = {
         imports = homeManagerModules;
         home.stateVersion = "25.11";
+        home.sessionPath = [ "$HOME/.local/bin" ];
+        home.file.".local/bin/code" = {
+          executable = true;
+          source = ../../dotfiles/code;
+        };
+        home.file.".local/bin/nvim-reloadable" = {
+          executable = true;
+          source = ../../dotfiles/nvim-reloadable;
+        };
+        home.file.".config/nvim/init.lua".source = ../../dotfiles/nvim/init.lua;
+        home.file.".config/tmux/tmux.conf".source = ../../dotfiles/tmux.conf;
         targets.darwin.copyApps.enable = true;
         targets.darwin.linkApps.enable = false;
       };
