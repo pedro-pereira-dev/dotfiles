@@ -99,6 +99,7 @@ in
         alacritty
         fzf
         git
+        gnupg
         lazygit
         lima
         neovim
@@ -122,6 +123,12 @@ in
           source = ../../dotfiles/nvim-reloadable;
         };
         home.file.".config/nvim/init.lua".source = ../../dotfiles/nvim/init.lua;
+        home.file.".gitconfig".source = ../../dotfiles/gitconfig;
+        home.file.".gitconfig.mercedes".source = ../../dotfiles/gitconfig.mercedes;
+        home.file.".ssh/config" = {
+          force = true;
+          source = ../../dotfiles/ssh.conf;
+        };
         home.file.".config/tmux/tmux.conf".source = ../../dotfiles/tmux.conf;
         targets.darwin.copyApps.enable = true;
         targets.darwin.linkApps.enable = false;
