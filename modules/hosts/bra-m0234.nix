@@ -48,22 +48,21 @@ in
       system.primaryUser = username;
       system.stateVersion = 7;
 
+      # adds bash
       environment.shells = [ pkgs.bashInteractive ];
       programs.bash.completion.enable = true;
       programs.bash.enable = true;
 
+      # sets up user default shell
       users.users.${username} = {
         home = "/Users/${username}";
         shell = pkgs.bashInteractive;
       };
 
+      # changes user system shell
       system.activationScripts.postActivation.text = ''
         dscl . -create /Users/${username} UserShell ${pkgs.bashInteractive}/bin/bash
       '';
-
-      fonts.packages = with pkgs; [
-        nerd-fonts.code-new-roman
-      ];
 
       homebrew.casks = [
         "alt-tab"
@@ -74,6 +73,10 @@ in
         "microsoft-teams"
         "rectangle"
         "tunnelblick"
+      ];
+
+      fonts.packages = with pkgs; [
+        nerd-fonts.code-new-roman
       ];
 
       # wip
