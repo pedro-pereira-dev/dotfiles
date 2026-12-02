@@ -12,6 +12,11 @@ if ! is_admin; then
     sleep 1
   done
   /usr/bin/osascript -e 'quit app "Self Service"' >/dev/null 2>&1 || true
+  for _ in {1..10}; do
+    /usr/bin/pgrep -u "$USER" -x osascript >/dev/null && break
+    sleep 0.5
+  done
+  /usr/bin/pkill -u "$USER" -x osascript >/dev/null 2>&1 || true
   if ! is_admin; then
     printf 'Admin rights not granted.\n' >&2
     exit 1

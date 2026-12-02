@@ -16,9 +16,12 @@ let
     "darwin-homebrew"
     "darwin-settings"
 
-    # apps
+    # system utils
     "darwin-mbio-sudo"
+
+    # apps
     "darwin-karabiner"
+    "darwin-rectangle"
     "neovim"
   ];
 
@@ -55,26 +58,15 @@ in
       programs.bash.enable = true;
 
       # sets up user default shell
-      users.users.${username} = {
-        home = "/Users/${username}";
+      users.users.${config.system.primaryUser} = {
+        home = "/Users/${config.system.primaryUser}";
         shell = pkgs.bashInteractive;
       };
 
       # changes user system shell
       system.activationScripts.postActivation.text = ''
-        dscl . -create /Users/${username} UserShell ${pkgs.bashInteractive}/bin/bash
+        dscl . -create /Users/${config.system.primaryUser} UserShell ${pkgs.bashInteractive}/bin/bash
       '';
-
-      environment.systemPackages = with pkgs; [
-        alacritty
-        fzf
-        git
-        gnupg
-        lazygit
-        lima
-        qemu
-        tmux
-      ];
 
       fonts.packages = with pkgs; [
         nerd-fonts.code-new-roman
@@ -87,16 +79,25 @@ in
         "handy"
         "microsoft-outlook"
         "microsoft-teams"
-        "rectangle"
         "tunnelblick"
       ];
 
       home-manager.useGlobalPkgs = true;
       home-manager.useUserPackages = true;
 
-      home-manager.users.${username} = {
+      home-manager.users.${config.system.primaryUser} = {
         imports = homeManagerModules;
         home.stateVersion = "25.11";
+        home.packages = with pkgs; [
+          alacritty
+          fzf
+          git
+          gnupg
+          lazygit
+          lima
+          qemu
+          tmux
+        ];
         home.sessionPath = [ "$HOME/.local/bin" ];
         home.file.".local/bin/code" = {
           executable = true;

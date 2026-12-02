@@ -7,7 +7,7 @@
       '';
 
       environment.systemPackages = [
-        (pkgs.writeScriptBin "sudo" (builtins.readFile ../../dotfiles/script_mbio_sudo_wrapper.sh))
+        (pkgs.writeScriptBin "sudo" (builtins.readFile ../../dotfiles/script-mbio-sudo-wrapper.sh))
       ];
     };
 }
