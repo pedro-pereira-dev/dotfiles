@@ -20,6 +20,7 @@ let
     "darwin-mbio-sudo"
 
     # apps
+    "darwin-alt-tab"
     "darwin-karabiner"
     "darwin-rectangle"
     "neovim"
@@ -56,28 +57,25 @@ in
       environment.shells = [ pkgs.bashInteractive ];
       programs.bash.completion.enable = true;
       programs.bash.enable = true;
-
       # sets up user default shell
       users.users.${config.system.primaryUser} = {
         home = "/Users/${config.system.primaryUser}";
         shell = pkgs.bashInteractive;
       };
-
       # sets up shell variables
       environment.variables.LANG = "en_US.UTF-8";
       environment.variables.LC_ALL = "en_US.UTF-8";
-
       # changes user system shell
       system.activationScripts.postActivation.text = ''
         dscl . -create /Users/${config.system.primaryUser} UserShell ${pkgs.bashInteractive}/bin/bash
       '';
 
       fonts.packages = with pkgs; [
+        maple-mono.NF
         nerd-fonts.code-new-roman
       ];
 
       homebrew.casks = [
-        "alt-tab"
         "firefox"
         "google-chrome"
         "handy"
