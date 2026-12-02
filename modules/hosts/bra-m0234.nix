@@ -63,6 +63,10 @@ in
         shell = pkgs.bashInteractive;
       };
 
+      # sets up shell variables
+      environment.variables.LANG = "en_US.UTF-8";
+      environment.variables.LC_ALL = "en_US.UTF-8";
+
       # changes user system shell
       system.activationScripts.postActivation.text = ''
         dscl . -create /Users/${config.system.primaryUser} UserShell ${pkgs.bashInteractive}/bin/bash
