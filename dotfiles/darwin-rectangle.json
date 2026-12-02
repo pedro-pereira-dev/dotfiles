@@ -336,6 +336,63 @@
     }
   },
   "shortcuts" : {
+    "bottomCenterLeftEighth" : {
+
+    },
+    "bottomCenterSixth" : {
+
+    },
+    "bottomHalf" : {
+
+    },
+    "bottomLeft" : {
+
+    },
+    "bottomRight" : {
+
+    },
+    "bottomRightSixth" : {
+
+    },
+    "center" : {
+
+    },
+    "centerHalf" : {
+
+    },
+    "centerThird" : {
+
+    },
+    "centerThreeFourths" : {
+
+    },
+    "centerTwoThirds" : {
+
+    },
+    "firstFourth" : {
+
+    },
+    "firstThird" : {
+
+    },
+    "firstThreeFourths" : {
+
+    },
+    "firstTwoThirds" : {
+
+    },
+    "larger" : {
+
+    },
+    "largerWidth" : {
+
+    },
+    "lastThird" : {
+
+    },
+    "lastTwoThirds" : {
+
+    },
     "leftHalf" : {
       "keyCode" : 123,
       "modifierFlags" : 1048576
@@ -344,17 +401,83 @@
       "keyCode" : 126,
       "modifierFlags" : 1048576
     },
+    "maximizeHeight" : {
+
+    },
+    "middleVerticalThird" : {
+
+    },
+    "moveDown" : {
+
+    },
+    "moveLeft" : {
+
+    },
+    "moveRight" : {
+
+    },
+    "moveUp" : {
+
+    },
+    "nextDisplay" : {
+
+    },
+    "previousDisplay" : {
+
+    },
     "reflowTodo" : {
       "keyCode" : 45,
       "modifierFlags" : 786432
+    },
+    "restore" : {
+
     },
     "rightHalf" : {
       "keyCode" : 124,
       "modifierFlags" : 1048576
     },
+    "secondFourth" : {
+
+    },
+    "smaller" : {
+
+    },
+    "smallerWidth" : {
+
+    },
+    "thirdFourth" : {
+
+    },
+    "tileColumns" : {
+
+    },
+    "tileRows" : {
+
+    },
     "toggleTodo" : {
       "keyCode" : 11,
       "modifierFlags" : 786432
+    },
+    "topCenterSixth" : {
+
+    },
+    "topHalf" : {
+
+    },
+    "topLeft" : {
+
+    },
+    "topLeftSixth" : {
+
+    },
+    "topRight" : {
+
+    },
+    "topRightSixth" : {
+
+    },
+    "topVerticalTwoThirds" : {
+
     }
   },
   "version" : "112"
