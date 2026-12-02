@@ -50,7 +50,11 @@ vim.keymap.set("n", "<leader>r", ":source %<cr>", { silent = true })
 vim.keymap.set("n", "<leader>i", ":Inspect<cr>", { silent = true })
 
 vim.diagnostic.config({ virtual_text = true })
-vim.api.nvim_create_autocmd("TextYankPost", { callback = function() vim.highlight.on_yank() end })
+vim.api.nvim_create_autocmd("TextYankPost", {
+  callback = function()
+    vim.highlight.on_yank()
+  end,
+})
 vim.api.nvim_create_autocmd("CmdlineLeave", {
   callback = function()
     local cmd = vim.fn.getcmdline()
@@ -61,31 +65,55 @@ vim.api.nvim_create_autocmd("CmdlineLeave", {
 })
 
 local formatters_by_ft = {
-  bash = { "shfmt" }, sh = { "shfmt" }, css = { "prettier" }, less = { "prettier" },
-  scss = { "prettier" }, lua = { "stylua" }, javascript = { "prettier" },
-  javascriptreact = { "prettier" }, typescript = { "prettier" },
-  typescriptreact = { "prettier" }, vue = { "prettier" },
+  bash = { "shfmt" },
+  sh = { "shfmt" },
+  css = { "prettier" },
+  less = { "prettier" },
+  scss = { "prettier" },
+  lua = { "stylua" },
+  javascript = { "prettier" },
+  javascriptreact = { "prettier" },
+  typescript = { "prettier" },
+  typescriptreact = { "prettier" },
+  vue = { "prettier" },
 }
 
 local linters_by_ft = {
-  bash = { "shellcheck" }, sh = { "shellcheck" }, css = { "stylelint" },
-  less = { "stylelint" }, scss = { "stylelint" }, lua = { "luacheck" },
-  javascript = { "oxlint" }, javascriptreact = { "oxlint" },
-  typescript = { "oxlint" }, typescriptreact = { "oxlint" }, vue = { "oxlint" },
+  bash = { "shellcheck" },
+  sh = { "shellcheck" },
+  css = { "stylelint" },
+  less = { "stylelint" },
+  scss = { "stylelint" },
+  lua = { "luacheck" },
+  javascript = { "oxlint" },
+  javascriptreact = { "oxlint" },
+  typescript = { "oxlint" },
+  typescriptreact = { "oxlint" },
+  vue = { "oxlint" },
 }
 
 vim.lsp.enable({ "lua_ls", "bashls", "ansiblels", "cssls", "jsonls", "yamlls", "vtsls", "vue_ls" })
 
 require("blink.cmp").setup({
-  cmdline = { keymap = {
-    ["<cr>"] = { "accept_and_enter", "fallback" },
-    ["<space>"] = { function(cmp) cmp.hide() end, "fallback" },
-    ["<tab>"] = { "show_and_insert", "select_next" },
-  } },
+  cmdline = {
+    keymap = {
+      ["<cr>"] = { "accept_and_enter", "fallback" },
+      ["<space>"] = {
+        function(cmp)
+          cmp.hide()
+        end,
+        "fallback",
+      },
+      ["<tab>"] = { "show_and_insert", "select_next" },
+    },
+  },
   completion = { menu = { draw = { treesitter = { "lsp" } } } },
   fuzzy = { sorts = { "exact", "score", "sort_text" } },
-  keymap = { preset = "enter", ["<S-Tab>"] = { "select_prev", "snippet_backward", "fallback" },
-    ["<Tab>"] = { "select_next", "snippet_forward", "fallback" } },
+  keymap = {
+    preset = "enter",
+    ["<S-Tab>"] = { "select_prev", "snippet_backward", "fallback" },
+    ["<Tab>"] = { "select_next", "snippet_forward", "fallback" },
+  },
 })
 
 vim.api.nvim_create_user_command("SaveWithoutFormatting", function()
@@ -96,7 +124,9 @@ end, {})
 
 require("conform").setup({
   format_on_save = function(bufnr)
-    if vim.b[bufnr].disable_autoformat then return end
+    if vim.b[bufnr].disable_autoformat then
+      return
+    end
     return { lsp_format = "fallback", timeout_ms = 500 }
   end,
   formatters_by_ft = formatters_by_ft,
@@ -104,20 +134,41 @@ require("conform").setup({
 
 require("lint").linters_by_ft = linters_by_ft
 vim.api.nvim_create_autocmd({ "BufReadPost", "BufWritePost", "InsertLeave" }, {
-  callback = function() require("lint").try_lint() end,
+  callback = function()
+    require("lint").try_lint()
+  end,
 })
 
 vim.api.nvim_create_autocmd("FileType", {
-  callback = function(args) pcall(vim.treesitter.start, args.buf) end,
+  callback = function(args)
+    pcall(vim.treesitter.start, args.buf)
+  end,
 })
 
 local vtsls = {
-  settings = { vtsls = { tsserver = { globalPlugins = { {
-    name = "@vue/typescript-plugin",
-    location = vim.env.VUE_TS_PLUGIN,
-    languages = { "vue" }, configNamespace = "typescript",
-  } } } } },
-  filetypes = { "javascript", "javascript.jsx", "javascriptreact", "typescript", "typescript.tsx", "typescriptreact", "vue" },
+  settings = {
+    vtsls = {
+      tsserver = {
+        globalPlugins = {
+          {
+            name = "@vue/typescript-plugin",
+            location = vim.env.VUE_TS_PLUGIN,
+            languages = { "vue" },
+            configNamespace = "typescript",
+          },
+        },
+      },
+    },
+  },
+  filetypes = {
+    "javascript",
+    "javascript.jsx",
+    "javascriptreact",
+    "typescript",
+    "typescript.tsx",
+    "typescriptreact",
+    "vue",
+  },
 }
 vtsls.capabilities = require("blink.cmp").get_lsp_capabilities(vtsls.capabilities or {})
 vim.lsp.config("vtsls", vtsls)
@@ -131,43 +182,73 @@ require("github-monochrome").setup({
     hl.DiagnosticUnderlineWarn = { bg = util.blend(c.warning, 0.25, util.bg), fg = c.warning }
     hl.FloatBorder = { fg = c.fg }
   end,
-  styles = { floats = "transparent" }, transparent = true,
+  styles = { floats = "transparent" },
+  transparent = true,
 })
 vim.cmd.colorscheme("github-monochrome-rosepine")
 
 require("fzf-lua").setup({
   buffers = { actions = { ["ctrl-x"] = false }, prompt = "" },
   files = { cwd_prompt = false, formatter = "path.filename_first", prompt = false },
-  fzf_colors = true, fzf_opts = { ["--cycle"] = true },
-  grep = { actions = { ["ctrl-g"] = false }, hidden = true, prompt = "",
-    rg_opts = '--color=always --column --glob="!.git" --line-number --max-columns=4096 --no-heading --smart-case -e' },
+  fzf_colors = true,
+  fzf_opts = { ["--cycle"] = true },
+  grep = {
+    actions = { ["ctrl-g"] = false },
+    hidden = true,
+    prompt = "",
+    rg_opts = '--color=always --column --glob="!.git" --line-number --max-columns=4096 --no-heading --smart-case -e',
+  },
   keymap = { fzf = { ["alt-enter"] = "select-all+accept", ["shift-tab"] = "up", ["tab"] = "down" } },
-  winopts = { border = "single", height = 0.9,
-    preview = { border = "single", layout = "vertical", vertical = "down:70%" }, width = 140 },
+  winopts = {
+    border = "single",
+    height = 0.9,
+    preview = { border = "single", layout = "vertical", vertical = "down:70%" },
+    width = 140,
+  },
 })
 
 require("lualine").setup((function()
   local theme = require("lualine.themes.auto")
   for _, mode in ipairs({ "command", "inactive", "insert", "normal", "replace", "visual" }) do
-    for _, section in ipairs({ "a", "b", "c" }) do theme[mode][section].bg = "#000" end
+    for _, section in ipairs({ "a", "b", "c" }) do
+      theme[mode][section].bg = "#000"
+    end
   end
-  return { options = { theme = theme }, sections = {
-    lualine_a = { { "filename", color = "LineNr", file_status = false, path = 1 } },
-    lualine_b = { { function() return vim.bo.modified and "changed" or "" end, color = "Bold" } },
-    lualine_c = { { "diagnostics", color = { bg = "#000" } } },
-    lualine_x = { { "lsp_status", color = "LineNr" }, { "filetype", color = "LineNr" } },
-    lualine_y = { { "branch", color = "CursorLineNr" } },
-    lualine_z = { { "location", color = "LineNr" }, { "progress", color = "LineNr" } },
-  } }
+  return {
+    options = { theme = theme },
+    sections = {
+      lualine_a = { { "filename", color = "LineNr", file_status = false, path = 1 } },
+      lualine_b = {
+        {
+          function()
+            return vim.bo.modified and "changed" or ""
+          end,
+          color = "Bold",
+        },
+      },
+      lualine_c = { { "diagnostics", color = { bg = "#000" } } },
+      lualine_x = { { "lsp_status", color = "LineNr" }, { "filetype", color = "LineNr" } },
+      lualine_y = { { "branch", color = "CursorLineNr" } },
+      lualine_z = { { "location", color = "LineNr" }, { "progress", color = "LineNr" } },
+    },
+  }
 end)())
 
 require("oil").setup({
   confirmation = { width = 140, border = "single" },
-  keymaps = { ["<cr>"] = "actions.select", ["<esc>"] = "actions.close",
-    ["h"] = "actions.parent", ["l"] = "actions.select", ["q"] = "actions.close" },
-  lsp_file_methods = { enabled = false }, progress = { width = 140, border = "single" },
-  skip_confirm_for_simple_edits = true, use_default_keymaps = false,
-  view_options = { show_hidden = true, natural_order = false }, win_options = { signcolumn = "yes" },
+  keymaps = {
+    ["<cr>"] = "actions.select",
+    ["<esc>"] = "actions.close",
+    ["h"] = "actions.parent",
+    ["l"] = "actions.select",
+    ["q"] = "actions.close",
+  },
+  lsp_file_methods = { enabled = false },
+  progress = { width = 140, border = "single" },
+  skip_confirm_for_simple_edits = true,
+  use_default_keymaps = false,
+  view_options = { show_hidden = true, natural_order = false },
+  win_options = { signcolumn = "yes" },
 })
 
 vim.keymap.set("n", "<m-h>", ":TmuxNavigateLeft<cr>", { silent = true })
@@ -175,25 +256,34 @@ vim.keymap.set("n", "<m-j>", ":TmuxNavigateDown<cr>", { silent = true })
 vim.keymap.set("n", "<m-k>", ":TmuxNavigateUp<cr>", { silent = true })
 vim.keymap.set("n", "<m-l>", ":TmuxNavigateRight<cr>", { silent = true })
 
-require("dashboard").setup({ config = {
-  disable_move = true,
-  footer = { "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", "", "pedro-pereira-dev | https://pedro-pereira-dev.github.io" },
-  header = {
-    " ██████╗ ███████╗███╗   ██╗████████╗ ██████╗  ██████╗ ██╗   ██╗██╗███╗   ███╗",
-    "██╔════╝ ██╔════╝████╗  ██║╚══██╔══╝██╔═══██╗██╔═══██╗██║   ██║██║████╗ ████║",
-    "██║  ███╗█████╗  ██╔██╗ ██║   ██║   ██║   ██║██║   ██║██║   ██║██║██╔████╔██║",
-    "██║   ██║██╔══╝  ██║╚██╗██║   ██║   ██║   ██║██║   ██║╚██╗ ██╔╝██║██║╚██╔╝██║",
-    "╚██████╔╝███████╗██║ ╚████║   ██║   ╚██████╔╝╚██████╔╝ ╚████╔╝ ██║██║ ╚═╝ ██║",
-    " ╚═════╝ ╚══════╝╚═╝  ╚═══╝   ╚═╝    ╚═════╝  ╚═════╝   ╚═══╝  ╚═╝╚═╝     ╚═╝",
-    "", "" .. vim.fn.getcwd():gsub(vim.env.HOME, "~"), "",
+require("dashboard").setup({
+  config = {
+    disable_move = true,
+    footer = {
+      "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+      "",
+      "pedro-pereira-dev | https://pedro-pereira-dev.github.io",
+    },
+    header = {
+      " ██████╗ ███████╗███╗   ██╗████████╗ ██████╗  ██████╗ ██╗   ██╗██╗███╗   ███╗",
+      "██╔════╝ ██╔════╝████╗  ██║╚══██╔══╝██╔═══██╗██╔═══██╗██║   ██║██║████╗ ████║",
+      "██║  ███╗█████╗  ██╔██╗ ██║   ██║   ██║   ██║██║   ██║██║   ██║██║██╔████╔██║",
+      "██║   ██║██╔══╝  ██║╚██╗██║   ██║   ██║   ██║██║   ██║╚██╗ ██╔╝██║██║╚██╔╝██║",
+      "╚██████╔╝███████╗██║ ╚████║   ██║   ╚██████╔╝╚██████╔╝ ╚████╔╝ ██║██║ ╚═╝ ██║",
+      " ╚═════╝ ╚══════╝╚═╝  ╚═══╝   ╚═╝    ╚═════╝  ╚═════╝   ╚═══╝  ╚═╝╚═╝     ╚═╝",
+      "",
+      "" .. vim.fn.getcwd():gsub(vim.env.HOME, "~"),
+      "",
+    },
+    mru = { enable = false },
+    project = { enable = false },
+    shortcut = {
+      { key = "o", group = "fg", action = "FzfLua files cwd_prompt=false", desc = "󰍉 Open" },
+      { key = "e", group = "fg", action = "Oil --preview", desc = " Explore" },
+      { key = "q", group = "fg", action = "cq", desc = " Reload" },
+    },
   },
-  mru = { enable = false }, project = { enable = false },
-  shortcut = {
-    { key = "o", group = "fg", action = "FzfLua files cwd_prompt=false", desc = "󰍉 Open" },
-    { key = "e", group = "fg", action = "Oil --preview", desc = " Explore" },
-    { key = "q", group = "fg", action = "cq", desc = " Reload" },
-  },
-} })
+})
 
 require("quicker").setup({})
 require("mini.pairs").setup()

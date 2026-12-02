@@ -17,6 +17,7 @@ let
     "darwin-settings"
 
     # apps
+    "darwin-mbio-sudo"
     "darwin-karabiner"
     "neovim"
   ];
@@ -64,41 +65,6 @@ in
         dscl . -create /Users/${username} UserShell ${pkgs.bashInteractive}/bin/bash
       '';
 
-      homebrew.casks = [
-        "alt-tab"
-        "firefox"
-        "google-chrome"
-        "handy"
-        "microsoft-outlook"
-        "microsoft-teams"
-        "rectangle"
-        "tunnelblick"
-      ];
-
-      fonts.packages = with pkgs; [
-        nerd-fonts.code-new-roman
-      ];
-
-      # wip
-      # environment.systemPath = [
-      #   "/run/current-system/sw/bin"
-      #   "/opt/homebrew/bin"
-      #   "/opt/homebrew/sbin"
-      # ];
-      # home-manager.useGlobalPkgs = true;
-      # home-manager.useUserPackages = true;
-
-      # home-manager.users.${username} = {
-      #   imports = homeMods;
-      #   home.username = username;
-      #   home.homeDirectory = "/Users/${username}";
-      #   home.stateVersion = "20.09";
-      #   targets.darwin.copyApps.enable = true;
-      #   targets.darwin.linkApps.enable = false;
-      # };
-
-      # wip
-
       environment.systemPackages = with pkgs; [
         alacritty
         fzf
@@ -108,6 +74,21 @@ in
         lima
         qemu
         tmux
+      ];
+
+      fonts.packages = with pkgs; [
+        nerd-fonts.code-new-roman
+      ];
+
+      homebrew.casks = [
+        "alt-tab"
+        "firefox"
+        "google-chrome"
+        "handy"
+        "microsoft-outlook"
+        "microsoft-teams"
+        "rectangle"
+        "tunnelblick"
       ];
 
       home-manager.useGlobalPkgs = true;
@@ -131,5 +112,26 @@ in
         targets.darwin.copyApps.enable = true;
         targets.darwin.linkApps.enable = false;
       };
+
+      # wip
+      # environment.systemPath = [
+      #   "/run/current-system/sw/bin"
+      #   "/opt/homebrew/bin"
+      #   "/opt/homebrew/sbin"
+      # ];
+      # home-manager.useGlobalPkgs = true;
+      # home-manager.useUserPackages = true;
+
+      # home-manager.users.${username} = {
+      #   imports = homeMods;
+      #   home.username = username;
+      #   home.homeDirectory = "/Users/${username}";
+      #   home.stateVersion = "20.09";
+      #   targets.darwin.copyApps.enable = true;
+      #   targets.darwin.linkApps.enable = false;
+      # };
+
+      # wip
+
     };
 }

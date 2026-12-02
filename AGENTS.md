@@ -1,4 +1,4 @@
 - git operations are handled by the user: do not stage, commit, or push git changes
 - when implementing, prefer the least amount of changes to achieve the requested prompt
-- prefer flatter objects and configurations, lowercase snake-case naming, alphabetized attributes and properties, and minimal or no comments at all
+- prefer flatter objects and configurations, lowercase kebab-case naming, alphabetized attributes and properties, and minimal or no comments at all
 - every change performed on the project should leave the project building and running successfully

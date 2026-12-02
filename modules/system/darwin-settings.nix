@@ -38,11 +38,15 @@
       system.defaults.CustomUserPreferences."com.apple.AppleMultitouchMouse".MouseButtonDivision = 55;
       system.defaults.CustomUserPreferences."com.apple.AppleMultitouchMouse".MouseHorizontalScroll = 1;
       system.defaults.CustomUserPreferences."com.apple.AppleMultitouchMouse".MouseMomentumScroll = 1;
-      system.defaults.CustomUserPreferences."com.apple.AppleMultitouchMouse".MouseOneFingerDoubleTapGesture = 0;
-      system.defaults.CustomUserPreferences."com.apple.AppleMultitouchMouse".MouseTwoFingerDoubleTapGesture = 3;
-      system.defaults.CustomUserPreferences."com.apple.AppleMultitouchMouse".MouseTwoFingerHorizSwipeGesture = 2;
+      system.defaults.CustomUserPreferences."com.apple.AppleMultitouchMouse".MouseOneFingerDoubleTapGesture =
+        0;
+      system.defaults.CustomUserPreferences."com.apple.AppleMultitouchMouse".MouseTwoFingerDoubleTapGesture =
+        3;
+      system.defaults.CustomUserPreferences."com.apple.AppleMultitouchMouse".MouseTwoFingerHorizSwipeGesture =
+        2;
       system.defaults.CustomUserPreferences."com.apple.AppleMultitouchMouse".MouseVerticalScroll = 1;
-      system.defaults.CustomUserPreferences.NSGlobalDomain."com.apple.mouse.doubleClickThreshold" = "0.15";
+      system.defaults.CustomUserPreferences.NSGlobalDomain."com.apple.mouse.doubleClickThreshold" =
+        "0.15";
       system.defaults.CustomUserPreferences.NSGlobalDomain."com.apple.scrollwheel.scaling" = "1.7"; # scroll speed
       system.defaults.NSGlobalDomain."com.apple.swipescrolldirection" = false; # natural scrolling
       system.defaults.NSGlobalDomain.AppleEnableSwipeNavigateWithScrolls = false; # swipe to navigate
@@ -50,11 +54,13 @@
       system.defaults.magicmouse.MouseButtonMode = "OneButton";
 
       # trackpad
-      system.defaults.CustomUserPreferences."com.apple.AppleMultitouchTrackpad".TrackpadFiveFingerPinchGesture = 0;
+      system.defaults.CustomUserPreferences."com.apple.AppleMultitouchTrackpad".TrackpadFiveFingerPinchGesture =
+        0;
       system.defaults.CustomUserPreferences."com.apple.AppleMultitouchTrackpad".TrackpadHandResting = 1; # ignores palm while typing
       system.defaults.CustomUserPreferences."com.apple.AppleMultitouchTrackpad".TrackpadHorizScroll = 1; # horizontal scrolling
       system.defaults.CustomUserPreferences."com.apple.AppleMultitouchTrackpad".TrackpadScroll = 1; # scrolling
-      system.defaults.CustomUserPreferences."com.apple.AppleMultitouchTrackpad".USBMouseStopsTrackpad = 1; # ignores trackpad while usb mouse connected
+      system.defaults.CustomUserPreferences."com.apple.AppleMultitouchTrackpad".USBMouseStopsTrackpad =
+        1; # ignores trackpad while usb mouse connected
       system.defaults.CustomUserPreferences.NSGlobalDomain."com.apple.trackpad.scrolling" = 1; # trackpad scrolling
       system.defaults.NSGlobalDomain."com.apple.trackpad.forceClick" = false; # force click
       system.defaults.NSGlobalDomain."com.apple.trackpad.scaling" = 3.0; # tracking speed
@@ -141,17 +147,21 @@
       power.sleep.harddisk = 10;
 
       # sound
-      system.defaults.".GlobalPreferences"."com.apple.sound.beep.sound" = "/System/Library/Sounds/Tink.aiff"; # alert sound
+      system.defaults.".GlobalPreferences"."com.apple.sound.beep.sound" =
+        "/System/Library/Sounds/Tink.aiff"; # alert sound
       system.defaults.CustomUserPreferences.NSGlobalDomain."com.apple.sound.beep.flash" = 0; # flash screen on alert
       system.defaults.CustomUserPreferences.NSGlobalDomain."com.apple.sound.uiaudio.enabled" = 0; # ui sound effects
       system.defaults.NSGlobalDomain."com.apple.sound.beep.feedback" = 1; # sound feedback on volume change
       system.startup.chime = false;
 
       # menu bar and control center
-      system.defaults.CustomUserPreferences."com.apple.controlcenter"."NSStatusItem VisibleCC Battery" = 1;
-      system.defaults.CustomUserPreferences."com.apple.controlcenter"."NSStatusItem VisibleCC BentoBox-0" = 1;
+      system.defaults.CustomUserPreferences."com.apple.controlcenter"."NSStatusItem VisibleCC Battery" =
+        1;
+      system.defaults.CustomUserPreferences."com.apple.controlcenter"."NSStatusItem VisibleCC BentoBox-0" =
+        1;
       system.defaults.CustomUserPreferences."com.apple.controlcenter"."NSStatusItem VisibleCC Clock" = 1;
-      system.defaults.CustomUserPreferences."com.apple.controlcenter"."NSStatusItem VisibleCC NowPlaying" = 1;
+      system.defaults.CustomUserPreferences."com.apple.controlcenter"."NSStatusItem VisibleCC NowPlaying" =
+        1;
       system.defaults.CustomUserPreferences."com.apple.controlcenter"."NSStatusItem VisibleCC WiFi" = 1;
       system.defaults.CustomUserPreferences."com.apple.controlcenter".AutoHideMenuBarOption = 3;
       system.defaults.CustomUserPreferences."com.apple.controlcenter".RemoteLiveActivitiesEnabled = 0;

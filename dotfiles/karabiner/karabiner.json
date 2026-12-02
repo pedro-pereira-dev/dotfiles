@@ -1,9 +1,5 @@
 {
-  "global": {
-    "check_for_updates": false,
-    "enable_notification_window": false,
-    "show_in_menu_bar": true
-  },
+  "global": { "check_for_updates": false, "enable_notification_window": false, "show_in_menu_bar": true },
   "profiles": [
     {
       "complex_modifications": {
@@ -405,7 +401,7 @@
             "manipulators": [
               {
                 "from": { "key_code": "return_or_enter", "modifiers": { "mandatory": ["command"] } },
-                "to": [{ "shell_command": "open -n /Applications/Alacritty.app" }],
+                "to": [{ "shell_command": "open -n '/Applications/Nix Apps/Alacritty.app'" }],
                 "type": "basic"
               }
             ]
@@ -425,7 +421,7 @@
             "manipulators": [
               {
                 "from": { "key_code": "1", "modifiers": { "mandatory": ["command"] } },
-                "to": [{ "shell_command": "open -a 'Alacritty.app'" }],
+                "to": [{ "shell_command": "open -a '/Applications/Nix Apps/Alacritty.app'" }],
                 "type": "basic"
               }
             ]
