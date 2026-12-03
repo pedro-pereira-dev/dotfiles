@@ -431,7 +431,7 @@
             "manipulators": [
               {
                 "from": { "key_code": "2", "modifiers": { "mandatory": ["command"] } },
-                "to": [{ "shell_command": "open -a 'LibreWolf.app'" }],
+                "to": [{ "shell_command": "open -a ~/\"Applications/Home Manager Apps/LibreWolf.app\"" }],
                 "type": "basic"
               }
             ]
