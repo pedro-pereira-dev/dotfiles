@@ -22,8 +22,14 @@ let
     def: "${def.url}?priority=${toString def.priority}"
   ) substituters;
   nixConfig.extra-trusted-public-keys = builtins.catAttrs "publicKey" substituters;
+
+  nixSettings.extra-substituters = nixConfig.extra-substituters;
+  nixSettings.extra-trusted-public-keys = nixConfig.extra-trusted-public-keys;
 in
 {
   flake-file.nixConfig = nixConfig;
   flake.nixConfig = nixConfig;
+
+  flake.darwinModules.base-substituters.nix.settings = nixSettings;
+  flake.nixosModules.base-substituters.nix.settings = nixSettings;
 }

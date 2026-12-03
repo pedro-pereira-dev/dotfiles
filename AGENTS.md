@@ -1,4 +1,4 @@
 - git operations are handled by the user: do not stage, commit, or push git changes
 - when implementing, prefer the least amount of changes to achieve the requested prompt
-- prefer flatter objects and configurations, lowercase kebab-case naming, alphabetized attributes and properties, and minimal or no comments at all
+- always use flat configurations: write nested attributes as dotted keys (e.g. `a.b.c = 1;`) instead of nested `{ ... }` blocks, and avoid nested objects, lowercase kebab-case naming, alphabetized attributes and properties, and minimal or no comments at all
 - every change performed on the project should leave the project building and running successfully

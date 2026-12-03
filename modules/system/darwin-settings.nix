@@ -197,7 +197,7 @@
       system.defaults.dock.wvous-tr-corner = 1; # top right hot corner
       system.defaults.dock.persistent-apps = [
         "/Users/${config.system.primaryUser}/Applications/Home Manager Apps/Alacritty.app"
-        "/Applications/Firefox.app"
+        "/Users/${config.system.primaryUser}/Applications/Home Manager Apps/LibreWolf.app"
         "/Applications/Microsoft Teams.app"
         "/Applications/Microsoft Outlook.app"
       ];

@@ -12,7 +12,8 @@ let
     "bra-m0234-config"
 
     # system configuration
-    "base"
+    "base-shared"
+    "base-substituters"
     "darwin-homebrew"
     "darwin-settings"
 
@@ -22,6 +23,7 @@ let
     # apps
     "darwin-alt-tab"
     "darwin-karabiner"
+    "darwin-librewolf"
     "darwin-rectangle"
     "neovim"
   ];
@@ -76,9 +78,6 @@ in
       ];
 
       homebrew.casks = [
-        "firefox"
-        "google-chrome"
-        "handy"
         "microsoft-outlook"
         "microsoft-teams"
         "tunnelblick"
@@ -122,19 +121,6 @@ in
       #   "/opt/homebrew/bin"
       #   "/opt/homebrew/sbin"
       # ];
-      # home-manager.useGlobalPkgs = true;
-      # home-manager.useUserPackages = true;
-
-      # home-manager.users.${username} = {
-      #   imports = homeMods;
-      #   home.username = username;
-      #   home.homeDirectory = "/Users/${username}";
-      #   home.stateVersion = "20.09";
-      #   targets.darwin.copyApps.enable = true;
-      #   targets.darwin.linkApps.enable = false;
-      # };
-
-      # wip
 
     };
 }

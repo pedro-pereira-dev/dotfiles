@@ -293,7 +293,7 @@
               {
                 "conditions": [
                   {
-                    "bundle_identifiers": ["^org\\.mozilla\\.firefox$", "^com\\.google\\.Chrome$"],
+                    "bundle_identifiers": ["^org\\.nixos\\.librewolf$"],
                     "type": "frontmost_application_if"
                   }
                 ],
@@ -309,7 +309,7 @@
               {
                 "conditions": [
                   {
-                    "bundle_identifiers": ["^org\\.mozilla\\.firefox$", "^com\\.google\\.Chrome$"],
+                    "bundle_identifiers": ["^org\\.nixos\\.librewolf$"],
                     "type": "frontmost_application_if"
                   }
                 ],
@@ -325,7 +325,7 @@
               {
                 "conditions": [
                   {
-                    "bundle_identifiers": ["^org\\.mozilla\\.firefox$", "^com\\.google\\.Chrome$"],
+                    "bundle_identifiers": ["^org\\.nixos\\.librewolf$"],
                     "type": "frontmost_application_if"
                   }
                 ],
@@ -341,7 +341,7 @@
               {
                 "conditions": [
                   {
-                    "bundle_identifiers": ["^org\\.mozilla\\.firefox$", "^com\\.google\\.Chrome$"],
+                    "bundle_identifiers": ["^org\\.nixos\\.librewolf$"],
                     "type": "frontmost_application_if"
                   }
                 ],
@@ -357,7 +357,7 @@
               {
                 "conditions": [
                   {
-                    "bundle_identifiers": ["^org\\.mozilla\\.firefox$", "^com\\.google\\.Chrome$"],
+                    "bundle_identifiers": ["^org\\.nixos\\.librewolf$"],
                     "type": "frontmost_application_if"
                   }
                 ],
@@ -373,7 +373,7 @@
               {
                 "conditions": [
                   {
-                    "bundle_identifiers": ["^org\\.mozilla\\.firefox$", "^com\\.google\\.Chrome$"],
+                    "bundle_identifiers": ["^org\\.nixos\\.librewolf$"],
                     "type": "frontmost_application_if"
                   }
                 ],
@@ -427,11 +427,11 @@
             ]
           },
           {
-            "description": "(Apps) Super + 2 >> Focus Firefox",
+            "description": "(Apps) Super + 2 >> Focus LibreWolf",
             "manipulators": [
               {
                 "from": { "key_code": "2", "modifiers": { "mandatory": ["command"] } },
-                "to": [{ "shell_command": "open -a 'Firefox.app'" }],
+                "to": [{ "shell_command": "open -a 'LibreWolf.app'" }],
                 "type": "basic"
               }
             ]

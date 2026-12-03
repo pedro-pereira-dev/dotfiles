@@ -41,7 +41,7 @@ in
     flake-file.nixConfig = nixConfig;
     flake.nixConfig = nixConfig;
 
-    flake.darwinModules.base.nixpkgs.config = nixpkgsConfig;
-    flake.nixosModules.base.nixpkgs.config = nixpkgsConfig;
+    flake.darwinModules.base-shared.nixpkgs.config = nixpkgsConfig;
+    flake.nixosModules.base-shared.nixpkgs.config = nixpkgsConfig;
   };
 }
