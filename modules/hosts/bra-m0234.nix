@@ -22,10 +22,13 @@ let
 
     # apps
     "darwin-alt-tab"
+    "darwin-google-chrome"
     "darwin-karabiner"
-    "darwin-librewolf"
     "darwin-rectangle"
     "neovim"
+
+    # unused
+    # "darwin-librewolf"
   ];
 
   darwinModules = filterModules (inputs.self.darwinModules or { }) wantedModules;
