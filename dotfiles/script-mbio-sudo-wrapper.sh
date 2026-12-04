@@ -11,7 +11,7 @@ if ! is_admin; then
     is_admin && break
     sleep 1
   done
-  /usr/bin/osascript -e 'quit app "Self Service"' >/dev/null 2>&1 || true
+  /usr/bin/pkill -u "$USER" -x "Self Service" >/dev/null 2>&1 || true
   for _ in {1..10}; do
     /usr/bin/pgrep -u "$USER" -x osascript >/dev/null && break
     sleep 0.5

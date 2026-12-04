@@ -78,8 +78,8 @@ in
             installation_mode = "force_installed";
             updates_disabled = true;
           };
-          "{99c277af-d778-4a0b-9faa-b1d8165f0a55}" = {
-            install_url = "https://addons.mozilla.org/firefox/downloads/latest/nicothin-dark-theme/latest.xpi";
+          "{bcf9bb24-1417-4c9e-b901-1ffa328ba873}" = {
+            install_url = "https://addons.mozilla.org/firefox/downloads/file/3913597/matte_black_theme-2022.2.23.xpi";
             installation_mode = "force_installed";
             updates_disabled = true;
           };
