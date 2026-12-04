@@ -401,7 +401,7 @@
             "manipulators": [
               {
                 "from": { "key_code": "return_or_enter", "modifiers": { "mandatory": ["command"] } },
-                "to": [{ "shell_command": "open -n ~/\"Applications/Home Manager Apps/Alacritty.app\"" }],
+                "to": [{ "shell_command": "open -n /Applications/Alacritty.app" }],
                 "type": "basic"
               }
             ]
@@ -421,7 +421,7 @@
             "manipulators": [
               {
                 "from": { "key_code": "1", "modifiers": { "mandatory": ["command"] } },
-                "to": [{ "shell_command": "open -a ~/\"Applications/Home Manager Apps/Alacritty.app\"" }],
+                "to": [{ "shell_command": "open -a /Applications/Alacritty.app" }],
                 "type": "basic"
               }
             ]
@@ -431,7 +431,7 @@
             "manipulators": [
               {
                 "from": { "key_code": "2", "modifiers": { "mandatory": ["command"] } },
-                "to": [{ "shell_command": "open -a ~/\"Applications/Home Manager Apps/Google Chrome.app\"" }],
+                "to": [{ "shell_command": "open -a \"/Applications/Google Chrome.app\"" }],
                 "type": "basic"
               }
             ]

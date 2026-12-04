@@ -92,6 +92,23 @@ local linters_by_ft = {
   vue = { "oxlint" },
 }
 
+vim.pack.add({
+  { src = "https://github.com/saghen/blink.cmp", version = vim.version.range("1") },
+  "https://github.com/stevearc/conform.nvim",
+  "https://github.com/nvimdev/dashboard-nvim",
+  "https://github.com/ibhagwan/fzf-lua",
+  "https://github.com/idr4n/github-monochrome.nvim",
+  "https://github.com/nvim-lualine/lualine.nvim",
+  "https://github.com/echasnovski/mini.nvim",
+  "https://github.com/mfussenegger/nvim-lint",
+  "https://github.com/neovim/nvim-lspconfig",
+  { src = "https://github.com/nvim-treesitter/nvim-treesitter", version = "main" },
+  "https://github.com/nvim-tree/nvim-web-devicons",
+  "https://github.com/stevearc/oil.nvim",
+  "https://github.com/stevearc/quicker.nvim",
+  "https://github.com/christoomey/vim-tmux-navigator",
+})
+
 vim.lsp.enable({ "lua_ls", "bashls", "ansiblels", "cssls", "jsonls", "yamlls", "vtsls", "vue_ls" })
 
 require("blink.cmp").setup({
@@ -141,7 +158,15 @@ vim.api.nvim_create_autocmd({ "BufReadPost", "BufWritePost", "InsertLeave" }, {
 
 vim.api.nvim_create_autocmd("FileType", {
   callback = function(args)
-    pcall(vim.treesitter.start, args.buf)
+    if pcall(vim.treesitter.start, args.buf) then
+      return
+    end
+    local lang = vim.treesitter.language.get_lang(args.match)
+    if lang and vim.tbl_contains(require("nvim-treesitter").get_available(), lang) then
+      require("nvim-treesitter").install(lang):await(function()
+        pcall(vim.treesitter.start, args.buf)
+      end)
+    end
   end,
 })
 

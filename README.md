@@ -1,12 +1,8 @@
 # dotfiles
 
-Declarative configuration for my systems: NixOS hosts, a nix-darwin Mac and home-manager for user files.
+Configuration for my systems: symlinked user files, a Homebrew `brewfile` and macOS `defaults`.
 
 ## Scripts
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/pedro-pereira-dev/dotfiles/main/dots | bash -s -- bootstrap --self
-```
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/pedro-pereira-dev/dotfiles/main/dots | bash -s -- setup --self
@@ -18,31 +14,9 @@ With a clone it runs the clone as is, so local changes are kept. Run `dots pull 
 ## Usage
 
 ```
-dots bootstrap --self|--target U@HOST [--host NAME]   install NixOS with nixos-anywhere
-dots setup     --self|--target U@HOST [--host NAME]   switch to the host configuration
-
+dots setup     --self [--host NAME]                   links files, installs packages and applies settings
 dots pull      --self|--target U@HOST [--force]       clone or fast-forward the workspace
-dots update    --self|--target U@HOST [--host NAME]   pull, then setup with the pulled code
+dots update    --self [--host NAME]                   pull, then setup with the pulled code
 ```
 
-## NixOS user passwords
-
-Root is a tmpfs; password hashes live in `/persistent/secrets/<user>`:
-
-```bash
-user=chuck
-mkdir -p /persistent/secrets && chmod 700 /persistent/secrets
-mkpasswd -m yescrypt > "/persistent/secrets/$user"
-chmod 600 "/persistent/secrets/$user"
-```
-
-## Updating
-
-```bash
-nix --extra-experimental-features 'flakes nix-command' flake update nixpkgs
-nix --extra-experimental-features 'flakes nix-command' flake update
-```
-
-## Documentation
-
-https://github.com/zmre/pw-nix-dendritic
+Hosts live in `hosts/<hostname>.sh` and define `dots_setup_<hostname>`.

@@ -6,13 +6,7 @@ dots_pull() {
   local target
   local DOTS_FORCE=${DOTS_FORCE-}
 
-  _git() {
-    if command -v git >/dev/null; then
-      git "$@" </dev/null
-    else
-      nix --extra-experimental-features 'nix-command flakes' shell nixpkgs#git --command git "$@" </dev/null
-    fi
-  }
+  _git() { git "$@" </dev/null; }
 
   dots_pull_clone() {
     rm -fr "$DOTFILES_WORKSPACE"

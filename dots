@@ -38,7 +38,7 @@ _main() {
   done
 
   if ! declare -F "dots_$_command" >/dev/null; then
-    printf 'Usage: dots <bootstrap|setup|pull|update> [OPTIONS]\n' >&2
+    printf 'Usage: dots <setup|pull|update> [OPTIONS]\n' >&2
     return 2
   fi
 
