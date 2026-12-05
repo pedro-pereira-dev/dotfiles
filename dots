@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-#
-# attempts to run script from the same execution directory - for /tmp executions
-# if scripts do not exist, tries running from the workspace directory - for already cloned dotfiles executions
+
+# attempts to run script from the same execution directory - ie running from /tmp
+# if scripts do not exist, tries running from the workspace directory - ie running from cloned dotfiles workspace
 # if no workspace directory exists, sets up the latest tarball on /tmp
-# then load libraries and other sources and execute the commands
+# sources scripts and execute the appropriate dots command from /tmp
 set -euo pipefail
 
 _main() {
@@ -38,7 +38,7 @@ _main() {
   done
 
   if ! declare -F "dots_$_command" >/dev/null; then
-    printf 'Usage: dots <setup|pull|update> [OPTIONS]\n' >&2
+    printf 'Usage: dots <bootstrap|update|sync|install> [OPTIONS]\n' >&2
     return 2
   fi
 
