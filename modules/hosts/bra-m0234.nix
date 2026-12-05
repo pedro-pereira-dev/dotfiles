@@ -27,12 +27,15 @@ let
     "darwin-rectangle"
     "neovim"
 
+    # shell
+    "bash"
+
     # unused
     # "darwin-librewolf"
   ];
 
   darwinModules = filterModules (inputs.self.darwinModules or { }) wantedModules;
-  homeManagerModules = filterModules (inputs.self.modules.home-manager or { }) wantedModules;
+  homeManagerModules = filterModules (inputs.self.homeManagerModules or { }) wantedModules;
 in
 {
   # adds home manager
@@ -94,6 +97,7 @@ in
         home.stateVersion = "25.11";
         home.packages = with pkgs; [
           alacritty
+          fnm
           fzf
           git
           gnupg
