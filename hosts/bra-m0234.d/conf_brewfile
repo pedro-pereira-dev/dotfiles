@@ -7,6 +7,8 @@ brew "git" # version control
 brew "gnupg" # gpg signing
 brew "lazygit" # version control tui
 brew "neovim" # text editor
+brew "opencode" # ai harness
+brew "pam-reattach" # sudo touch id
 brew "ripgrep" # search finder
 brew "tmux" # terminal multiplexer
 
