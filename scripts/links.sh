@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 
 _linked_targets=()
-_links_changed=0
 
 link_file() {
   local _sudo=()
@@ -14,7 +13,6 @@ link_file() {
   _linked_targets+=("$_target")
   if [[ -L $_target && $(readlink "$_target") == "$_source" ]]; then return 0; fi
 
-  _links_changed=1
   "${_sudo[@]+"${_sudo[@]}"}" mkdir -p "$(dirname "$_target")"
   "${_sudo[@]+"${_sudo[@]}"}" rm -fr "$_target"
   "${_sudo[@]+"${_sudo[@]}"}" ln -fsv "$_source" "$_target"
@@ -23,7 +21,7 @@ link_file() {
 _find_workspace_links() {
   find "$HOME" -xdev \
     \( -path "$DOTFILES_WORKSPACE" -o -name .git \) -prune -o \
-    -type l -lname "$DOTFILES_WORKSPACE/*" -print 2>/dev/null || true
+    -type l -lname "$DOTFILES_WORKSPACE/*" -print0 2>/dev/null || true
 }
 
 _is_linked() {
@@ -37,16 +35,15 @@ _is_linked() {
 _remove_empty_parents() {
   local _dir=$1
   while [[ $_dir == "$HOME"/* ]] && rmdir "$_dir" 2>/dev/null; do
-    _dir=$(dirname "$_dir")
+    _dir=${_dir%/*}
   done
 }
 
 prune_stale_links() {
-  if ((! _links_changed && ! ${DOTFILES_UPDATED:-0})); then return 0; fi
   local _link
-  while IFS= read -r _link; do
-    if [[ -e $_link ]] && _is_linked "$_link"; then continue; fi
-    rm -frv "$_link"
-    _remove_empty_parents "$(dirname "$_link")"
+  while IFS= read -r -d '' _link; do
+    if _is_linked "$_link"; then continue; fi
+    rm -fv "$_link"
+    _remove_empty_parents "${_link%/*}"
   done < <(_find_workspace_links)
 }

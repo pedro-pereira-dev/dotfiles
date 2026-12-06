@@ -1,12 +1,30 @@
 #!/usr/bin/env bash
 
-export LANG=en_US.UTF-8
-export LC_ALL=en_US.UTF-8
+# export LANG=en_US.UTF-8
+# export LC_ALL=en_US.UTF-8
 
-_prepend_path() { if [[ -d $1 && ":$PATH:" != *":$1:"* ]]; then export PATH="$1:$PATH"; fi; }
-_prepend_path /opt/homebrew/sbin
-_prepend_path /opt/homebrew/bin
-_prepend_path "$HOME/.local/bin"
+_prepend_path() {
+  local entry pending='' result=':'
+  # joins paths
+  for entry in "$@"; do
+    [[ -d $entry ]] && pending+="$entry:"
+  done
+  pending+=${PATH+"$PATH:"}
+  [[ -n $pending ]] || return 0
+  # appends paths and removes duplicates
+  while [[ -n $pending ]]; do
+    entry=${pending%%:*}
+    pending=${pending#*:}
+    [[ $result == *":$entry:"* ]] || result+="$entry:"
+  done
+  result=${result#:}
+  export PATH=${result%:}
+}
+
+_prepend_path \
+  "$HOME/.local/bin" \
+  /opt/homebrew/bin \
+  /opt/homebrew/sbin
 
 # bash completion
 if [[ -r /opt/homebrew/etc/profile.d/bash_completion.sh ]]; then

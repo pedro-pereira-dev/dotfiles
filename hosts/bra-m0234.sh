@@ -9,20 +9,19 @@ dots_setup() {
       sleep 60
     done
   fi
-
   # installs homebrew
   if [[ ! -x /opt/homebrew/bin/brew ]]; then
     NONINTERACTIVE=1 \
       bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
   fi
-
   # sets homebrew in PATH
   if [[ ":$PATH:" != *":/opt/homebrew/bin:"* ]]; then
     export PATH="/opt/homebrew/bin:/opt/homebrew/sbin:$PATH"
   fi
-
   # installs git
-  if ! command -v git >/dev/null; then brew install git; fi
+  if ! command -v git >/dev/null; then
+    brew install git
+  fi
 }
 
 dots_sync() {
@@ -32,26 +31,11 @@ dots_sync() {
   local sharedd=$DOTFILES_WORKSPACE/hosts/shared.d
 
   link_file "$hostd/brewfile.conf" "$HOME/.Brewfile"
-  link_file "$sharedd/conf_alacritty.toml" "$HOME/.config/alacritty/alacritty.toml"
-
-  # code
-  link_file "$sharedd/conf_neovim_init.lua" "$HOME/.config/nvim/init.lua"
-  link_file "$sharedd/conf_tmux.conf" "$HOME/.config/tmux/tmux.conf"
-  link_file "$sharedd/script_code.sh" "$HOME/.local/bin/code"
-  link_file "$sharedd/script_nvim-reloadable.sh" "$HOME/.local/bin/nvim-reloadable"
-
   # updates
   link_file "$hostd/script_maintain-homebrew.sh" "$HOME/.local/bin/maintain-homebrew"
   link_file "$hostd/script_maintain-macos.sh" "$HOME/.local/bin/maintain-macos"
   link_file "$sharedd/script_update.sh" "$HOME/.local/bin/update"
   "$HOME/.local/bin/update" --force
-
-  link_file "$sharedd/conf_bash_profile.sh" "$HOME/.bash_profile"
-  link_file "$sharedd/conf_bashrc.sh" "$HOME/.bashrc"
-  link_file "$sharedd/conf_gitconfig" "$HOME/.gitconfig"
-  link_file "$sharedd/conf_gitconfig.mercedes" "$HOME/.gitconfig.mercedes"
-  link_file "$sharedd/conf_script-mbio-sudo-wrapper.sh" "$HOME/.local/bin/sudo"
-  link_file "$sharedd/conf_ssh.conf" "$HOME/.ssh/config"
 
   # installs bash
   if ! brew list --versions bash >/dev/null; then
@@ -65,12 +49,26 @@ dots_sync() {
   if ! dscl . -read "/Users/$USER" UserShell | grep -qxF "UserShell: $(brew --prefix bash)/bin/bash"; then
     sudo chsh -s "$(brew --prefix bash)/bin/bash" "$USER"
   fi
+  # bash shell
+  link_file "$sharedd/conf_bash_profile.sh" "$HOME/.bash_profile"
+  link_file "$sharedd/conf_bashrc.sh" "$HOME/.bashrc"
 
-  # for _bin in "$dots"/bin/*; do
-  #   link_file "$_bin" "$HOME/.local/bin/$(basename "$_bin")"
-  # done
+  # terminal tools
+  link_file "$sharedd/conf_alacritty.toml" "$HOME/.config/alacritty/alacritty.toml"
+  link_file "$sharedd/conf_tmux.conf" "$HOME/.config/tmux/tmux.conf"
 
-  # prune_stale_links
+  # code
+  link_file "$sharedd/conf_neovim_init.lua" "$HOME/.config/nvim/init.lua"
+  link_file "$sharedd/conf_tmux.conf" "$HOME/.config/tmux/tmux.conf"
+  link_file "$sharedd/script_code.sh" "$HOME/.local/bin/code"
+  link_file "$sharedd/script_nvim-reloadable.sh" "$HOME/.local/bin/nvim-reloadable"
+
+  # WIP --------------------------------------------------------------------------------------------------
+  link_file "$sharedd/conf_gitconfig" "$HOME/.gitconfig"
+  link_file "$sharedd/conf_gitconfig.mercedes" "$HOME/.gitconfig.mercedes"
+  link_file "$sharedd/conf_script-mbio-sudo-wrapper.sh" "$HOME/.local/bin/sudo"
+  link_file "$sharedd/conf_ssh.conf" "$HOME/.ssh/config"
+
   #
   #
   # mkdir -p "$HOME/.config/karabiner"
