@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
 darwin_settings() {
-  local app
+  local app domain
   local -a apps=(
     /Applications/Alacritty.app
     "/Applications/Google Chrome.app"

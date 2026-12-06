@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 
 dots_install() {
+  local host
   host=$(select_host "$@") || return 1
   source "$DOTS_ROOT/hosts/$host.sh"
 

@@ -2,36 +2,64 @@
 # shellcheck disable=SC2154
 
 dots_setup() {
-  darwin_install_xcode
-  darwin_install_homebrew
+  # install xcode
+  if ! xcode-select --print-path >/dev/null 2>&1; then
+    xcode-select --install || true
+    until xcode-select --print-path >/dev/null 2>&1; do
+      sleep 60
+    done
+  fi
+
+  # installs homebrew
+  if [[ ! -x /opt/homebrew/bin/brew ]]; then
+    NONINTERACTIVE=1 \
+      bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+  fi
+
+  # sets homebrew in PATH
+  if [[ ":$PATH:" != *":/opt/homebrew/bin:"* ]]; then
+    export PATH="/opt/homebrew/bin:/opt/homebrew/sbin:$PATH"
+  fi
+
+  # installs git
   if ! command -v git >/dev/null; then brew install git; fi
 }
 
 dots_sync() {
-  echo "ok!"
-  # local dots=$DOTFILES_WORKSPACE/dotfiles bash=/opt/homebrew/bin/bash rectangle_hash _bin
-  #
-  # link_file "$DOTFILES_WORKSPACE/dots" "$HOME/.local/bin/dots"
+  link_file "$DOTFILES_WORKSPACE/dots" "$HOME/.local/bin/dots"
+
+  local hostd=$DOTFILES_WORKSPACE/hosts/bra-m0234.d
+  local sharedd=$DOTFILES_WORKSPACE/hosts/shared.d
+
+  link_file "$hostd/brewfile.conf" "$HOME/.Brewfile"
+  link_file "$sharedd/conf_alacritty.toml" "$HOME/.config/alacritty/alacritty.toml"
+
+  # code
+  link_file "$sharedd/conf_neovim_init.lua" "$HOME/.config/nvim/init.lua"
+  link_file "$sharedd/conf_neovim_nvim-pack-lock.json" "$HOME/.config/nvim/nvim-pack-lock.json"
+  link_file "$sharedd/conf_tmux.conf" "$HOME/.config/tmux/tmux.conf"
+  link_file "$sharedd/script_code.sh" "$HOME/.local/bin/code"
+  link_file "$sharedd/script_nvim-reloadable.sh" "$HOME/.local/bin/nvim-reloadable"
+
+  # updates
+  link_file "$hostd/script_maintain-homebrew.sh" "$HOME/.local/bin/maintain-homebrew"
+  link_file "$hostd/script_maintain-macos.sh" "$HOME/.local/bin/maintain-macos"
+  link_file "$sharedd/script_update.sh" "$HOME/.local/bin/update"
+  "$HOME/.local/bin/update" --force
+
+  link_file "$sharedd/conf_bash_profile.sh" "$HOME/.bash_profile"
+  link_file "$sharedd/conf_bashrc.sh" "$HOME/.bashrc"
+  link_file "$sharedd/conf_gitconfig" "$HOME/.gitconfig"
+  link_file "$sharedd/conf_gitconfig.mercedes" "$HOME/.gitconfig.mercedes"
+  link_file "$sharedd/conf_script-mbio-sudo-wrapper.sh" "$HOME/.local/bin/sudo"
+  link_file "$sharedd/conf_ssh.conf" "$HOME/.ssh/config"
+
   # for _bin in "$dots"/bin/*; do
   #   link_file "$_bin" "$HOME/.local/bin/$(basename "$_bin")"
   # done
-  # link_file "$dots/alacritty.toml" "$HOME/.config/alacritty/alacritty.toml"
-  # link_file "$dots/bash_profile.sh" "$HOME/.bash_profile"
-  # link_file "$dots/bashrc.sh" "$HOME/.bashrc"
-  # link_file "$dots/bordersrc" "$HOME/.config/borders/bordersrc"
-  # link_file "$dots/brewfile" "$HOME/.Brewfile"
-  # link_file "$dots/code" "$HOME/.local/bin/code"
-  # link_file "$dots/gitconfig" "$HOME/.gitconfig"
-  # link_file "$dots/gitconfig.mercedes" "$HOME/.gitconfig.mercedes"
-  # link_file "$dots/nvim" "$HOME/.config/nvim"
-  # link_file "$dots/nvim-reloadable" "$HOME/.local/bin/nvim-reloadable"
-  # link_file "$dots/script-mbio-sudo-wrapper.sh" "$HOME/.local/bin/sudo"
-  # link_file "$dots/sketchybar" "$HOME/.config/sketchybar"
-  # link_file "$dots/ssh.conf" "$HOME/.ssh/config"
-  # link_file "$dots/tmux.conf" "$HOME/.config/tmux/tmux.conf"
+
   # prune_stale_links
   #
-  # "$HOME/.local/bin/update" --force
   #
   # mkdir -p "$HOME/.config/karabiner"
   # install -m 644 "$dots/darwin-karabiner.json" "$HOME/.config/karabiner/karabiner.json"
