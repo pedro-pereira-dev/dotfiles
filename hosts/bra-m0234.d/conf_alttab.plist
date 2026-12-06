@@ -6,6 +6,10 @@
 	<string>0</string>
 	<key>appearanceStyle</key>
 	<string>0</string>
+	<key>appearanceTheme</key>
+	<string>2</string>
+	<key>crashPolicy</key>
+	<string>0</string>
 	<key>hideColoredCircles</key>
 	<string>true</string>
 	<key>hideShowAppShortcut</key>
@@ -28,6 +32,8 @@
 	<string>true</string>
 	<key>hideStatusIcons</key>
 	<string>true</string>
+	<key>menubarIcon</key>
+	<string>0</string>
 	<key>minDeminWindowShortcut</key>
 	<dict>
 		<key>secureData</key>
@@ -62,6 +68,8 @@
 	</dict>
 	<key>settingsWindowShownOnFirstLaunch</key>
 	<string>true</string>
+	<key>shortcutStyle</key>
+	<string>0</string>
 	<key>showOnScreen</key>
 	<string>1</string>
 	<key>showSearchHint</key>
@@ -88,6 +96,8 @@
 	</dict>
 	<key>updatePolicy</key>
 	<string>0</string>
+	<key>vimKeysEnabled</key>
+	<string>true</string>
 	<key>windowDisplayDelay</key>
 	<string>0</string>
 </dict>

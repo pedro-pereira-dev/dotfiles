@@ -77,7 +77,9 @@ dots_sync() {
   fi
 
   # forces alttab configuration from dotfiles
+  osascript -e 'if application "AltTab" is running then tell application "AltTab" to quit'
   defaults import com.lwouis.alt-tab-macos "$hostd/conf_alttab.plist"
+  open -a AltTab
 
   # WIP --------------------------------------------------------------------------------------------------
   link_file "$sharedd/conf_gitconfig" "$HOME/.gitconfig"
