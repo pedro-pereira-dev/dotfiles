@@ -36,7 +36,6 @@ dots_sync() {
 
   # code
   link_file "$sharedd/conf_neovim_init.lua" "$HOME/.config/nvim/init.lua"
-  link_file "$sharedd/conf_neovim_nvim-pack-lock.json" "$HOME/.config/nvim/nvim-pack-lock.json"
   link_file "$sharedd/conf_tmux.conf" "$HOME/.config/tmux/tmux.conf"
   link_file "$sharedd/script_code.sh" "$HOME/.local/bin/code"
   link_file "$sharedd/script_nvim-reloadable.sh" "$HOME/.local/bin/nvim-reloadable"
@@ -53,6 +52,19 @@ dots_sync() {
   link_file "$sharedd/conf_gitconfig.mercedes" "$HOME/.gitconfig.mercedes"
   link_file "$sharedd/conf_script-mbio-sudo-wrapper.sh" "$HOME/.local/bin/sudo"
   link_file "$sharedd/conf_ssh.conf" "$HOME/.ssh/config"
+
+  # installs bash
+  if ! brew list --versions bash >/dev/null; then
+    brew install bash
+  fi
+  # adds bash shell to shell list, if not already
+  if ! grep -qxF "$(brew --prefix bash)/bin/bash" /etc/shells; then
+    printf '%s\n' "$(brew --prefix bash)/bin/bash" | sudo tee -a /etc/shells >/dev/null
+  fi
+  # sets user shell to bash, if not already
+  if ! dscl . -read "/Users/$USER" UserShell | grep -qxF "UserShell: $(brew --prefix bash)/bin/bash"; then
+    sudo chsh -s "$(brew --prefix bash)/bin/bash" "$USER"
+  fi
 
   # for _bin in "$dots"/bin/*; do
   #   link_file "$_bin" "$HOME/.local/bin/$(basename "$_bin")"
@@ -73,8 +85,6 @@ dots_sync() {
   #   printf '%s\n' "$rectangle_hash" >"$HOME/.local/state/rectangle/seeded.sha256"
   # fi
   #
-  # if ! grep -qxF "$bash" /etc/shells; then printf '%s\n' "$bash" | sudo tee -a /etc/shells >/dev/null; fi
-  # if ! dscl . -read "/Users/$USER" UserShell | grep -qxF "UserShell: $bash"; then sudo chsh -s "$bash" "$USER"; fi
   #
   # darwin_settings
 }
