@@ -26,4 +26,5 @@ cask "microsoft-outlook" # work outolook
 cask "microsoft-teams" # work teams
 cask "open-tap/casks/alacritty", trusted: true # terminal emulator
 cask "rectangle" # window manager
+cask "stay" # window manager persistent positions
 cask "tunnelblick" # work vpn client
