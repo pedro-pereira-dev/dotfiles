@@ -1,0 +1,13 @@
+[tools]
+lua = "latest" # luarocks, for neovim mason
+node = "latest" # npm, for neovim mason
+opencode = "latest" # ai harness
+pi = "latest" # ai harness
+python = "latest" # for neovim mason
+uv = "latest" # for opencode mcps
+
+[settings]
+idiomatic_version_file_enable_tools = ["node"] # reads language specifc version files, ie. .nvmrc
+
+[hooks]
+cd = "mise install --quiet" # installs missing tools on changing directories

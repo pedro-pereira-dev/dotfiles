@@ -1,13 +1,12 @@
 tap "open-tap/casks"
 
 brew "bash" # shell - latest
-brew "fnm" # node version manager
 brew "fzf" # fuzzy finder
 brew "git" # version control
 brew "gnupg" # gpg signing
 brew "lazygit" # version control tui
+brew "mise" # language manager
 brew "neovim" # text editor
-brew "opencode" # ai harness
 brew "pam-reattach" # sudo touch id
 brew "ripgrep" # search finder
 brew "tmux" # terminal multiplexer
@@ -28,3 +27,4 @@ cask "open-tap/casks/alacritty", trusted: true # terminal emulator
 cask "rectangle" # window manager
 cask "stay" # window manager persistent positions
 cask "tunnelblick" # work vpn client
+cask "utm" # virtual machines

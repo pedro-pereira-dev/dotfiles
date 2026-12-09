@@ -18,11 +18,10 @@ _prepend_path() {
   export PATH=${result%:}
 }
 
-if command -v fnm >/dev/null; then eval "$(fnm env --use-on-cd --shell bash)"; fi
+if command -v mise >/dev/null; then eval "$(mise activate bash)"; fi
 
 _prepend_path \
   "$HOME/.local/bin" \
-  "$HOME/.local/share/fnm" \
   /opt/homebrew/bin \
   /opt/homebrew/sbin
 unset -f _prepend_path

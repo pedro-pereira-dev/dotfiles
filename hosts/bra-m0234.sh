@@ -31,9 +31,11 @@ dots_sync() {
   local sharedd=$DOTFILES_WORKSPACE/hosts/shared.d
 
   link_file "$hostd/conf_brewfile" "$HOME/.Brewfile"
+  link_file "$sharedd/conf_mise.toml" "$HOME/.config/mise/config.toml"
   # updates
   link_file "$hostd/script_maintain-homebrew.sh" "$HOME/.local/bin/maintain-homebrew"
   link_file "$hostd/script_maintain-macos.sh" "$HOME/.local/bin/maintain-macos"
+  link_file "$sharedd/script_maintain-mise.sh" "$HOME/.local/bin/maintain-mise"
   link_file "$sharedd/script_update.sh" "$HOME/.local/bin/update"
   "$HOME/.local/bin/update" --force
 
