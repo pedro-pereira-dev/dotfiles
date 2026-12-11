@@ -1,4 +1,5 @@
 - git operations are handled by the user: do not stage, commit, or push git changes
 - when implementing, prefer the least amount of changes to achieve the requested prompt
 - always use flat configurations: write nested attributes as dotted keys (e.g. `a.b.c = 1;`) instead of nested `{ ... }` blocks, and avoid nested objects, lowercase kebab-case naming, alphabetized attributes and properties, and minimal or no comments at all
+- use snake_case for filenames and directory names, but preserve hostnames such as `bra-m0234` verbatim in host-specific names
 - every change performed on the project should leave the project building and running successfully

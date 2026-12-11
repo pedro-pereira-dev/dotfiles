@@ -32,8 +32,9 @@ dots_sync() {
 
   link_file "$hostd/conf_brewfile" "$HOME/.Brewfile"
   # updates
-  link_file "$hostd/script_maintain-homebrew.sh" "$HOME/.local/bin/maintain-homebrew"
-  link_file "$hostd/script_maintain-macos.sh" "$HOME/.local/bin/maintain-macos"
+  link_file "$hostd/script_maintain_homebrew.sh" "$HOME/.local/bin/maintain-homebrew"
+  link_file "$hostd/script_maintain_macos.sh" "$HOME/.local/bin/maintain-macos"
+  link_file "$sharedd/script_maintain_podman_machine.sh" "$HOME/.local/bin/maintain-podman-machine"
   link_file "$sharedd/script_update.sh" "$HOME/.local/bin/update"
   "$HOME/.local/bin/update" --force
 
@@ -61,12 +62,12 @@ dots_sync() {
   link_file "$sharedd/conf_neovim_init.lua" "$HOME/.config/nvim/init.lua"
   link_file "$sharedd/conf_tmux.conf" "$HOME/.config/tmux/tmux.conf"
   link_file "$sharedd/script_code.sh" "$HOME/.local/bin/code"
-  link_file "$sharedd/script_nvim-reloadable.sh" "$HOME/.local/bin/nvim-reloadable"
+  link_file "$sharedd/script_nvim_reloadable.sh" "$HOME/.local/bin/nvim-reloadable"
 
   # WIP --------------------------------------------------------------------------------------------------
   link_file "$sharedd/conf_gitconfig" "$HOME/.gitconfig"
   link_file "$sharedd/conf_gitconfig.mercedes" "$HOME/.gitconfig.mercedes"
-  link_file "$sharedd/conf_script-mbio-sudo-wrapper.sh" "$HOME/.local/bin/sudo"
+  link_file "$sharedd/conf_script_mbio_sudo_wrapper.sh" "$HOME/.local/bin/sudo"
   link_file "$sharedd/conf_ssh.conf" "$HOME/.ssh/config"
   # WIP --------------------------------------------------------------------------------------------------
 

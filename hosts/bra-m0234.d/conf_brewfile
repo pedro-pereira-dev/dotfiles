@@ -38,8 +38,8 @@ brew "opencode"        # coding agent
 brew "pi-coding-agent" # coding agent
 brew "uv"              # python package installer for mcps
 
-# tools
-brew "colima" # container runtime
+# containers
+brew "podman" # container runtime
 
 # fonts
 cask "font-code-new-roman-nerd-font"
