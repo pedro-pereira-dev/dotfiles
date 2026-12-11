@@ -1,30 +1,63 @@
+#!/usr/bin/env bash
+
+# alacritty
 tap "open-tap/casks"
 
-brew "bash" # shell - latest
-brew "fzf" # fuzzy finder
-brew "git" # version control
-brew "gnupg" # gpg signing
-brew "lazygit" # version control tui
-brew "mise" # language manager
-brew "neovim" # text editor
-brew "pam-reattach" # sudo touch id
-brew "ripgrep" # search finder
-brew "tmux" # terminal multiplexer
+# gnu utilities
+brew "coreutils"
+brew "diffutils"
+brew "findutils"
+brew "gawk"
+brew "gnu-sed"
+brew "gnu-tar"
+brew "grep"
 
-# vms TO BE DELETED
+# system
+brew "bash"         # latest shell
+brew "gnupg"        # gpg signing keys
+brew "openssh"      # ssh tools
+brew "pam-reattach" # sudo touch id
+
+# basics
+brew "curl"    # file fetcher
+brew "fzf"     # scripted fuzzy finding
+brew "git"     # version control
+brew "lazygit" # version control
+brew "neovim"  # text editor
+brew "ripgrep" # search finder
+brew "tmux"    # terminal multiplexer
+
+# languages
+brew "fnm"      # node version manager
+brew "luarocks" # for mason.nvim
+brew "node"     # npm for mason.nvim
+brew "python"   # pypi for mason.nvim
+
+# ai
+brew "opencode"        # coding agent
+brew "pi-coding-agent" # coding agent
+brew "uv"              # python package installer for mcps
+
+# tools
+brew "colima" # container runtime
+
+# fonts
+cask "font-code-new-roman-nerd-font"
+cask "font-jetbrains-mono-nerd-font"
+cask "font-maple-mono-nf"
+
+# ui applications
+cask "alt-tab"                                 # alt-tab functionality in macos
+cask "google-chrome"                           # browser
+cask "karabiner-elements"                      # keyboard overrides
+cask "microsoft-outlook"                       # work outolook
+cask "microsoft-teams"                         # work teams
+cask "open-tap/casks/alacritty", trusted: true # terminal emulator
+cask "rectangle"                               # window manager
+cask "stay"                                    # window manager persistent positions
+cask "tunnelblick"                             # work vpn client
+cask "utm"                                     # virtual machines
+
+# TO BE DEPRECATED
 brew "lima"
 brew "qemu"
-
-cask "alt-tab" # alt-tab functionality in macos
-cask "font-code-new-roman-nerd-font" # fonts
-cask "font-jetbrains-mono-nerd-font" # fonts
-cask "font-maple-mono-nf" # fonts
-cask "google-chrome" # browser
-cask "karabiner-elements" # keyboard overrides
-cask "microsoft-outlook" # work outolook
-cask "microsoft-teams" # work teams
-cask "open-tap/casks/alacritty", trusted: true # terminal emulator
-cask "rectangle" # window manager
-cask "stay" # window manager persistent positions
-cask "tunnelblick" # work vpn client
-cask "utm" # virtual machines
