@@ -8,7 +8,7 @@ Configuration for my systems: symlinked user files, a Homebrew `brewfile` and ma
 curl -fsSL https://raw.githubusercontent.com/pedro-pereira-dev/dotfiles/main/dots | bash -s -- install
 ```
 
-Without a clone in `~/workspace/personal/dotfiles` it downloads the latest tarball to `/tmp/dotfiles` and runs from there.
+Without a clone in `~/workspace/personal/dotfiles` it downloads the latest tarball to a temporary directory and runs from there.
 With a clone it runs the clone as is. Run `dots update` to refresh it.
 
 ## Usage

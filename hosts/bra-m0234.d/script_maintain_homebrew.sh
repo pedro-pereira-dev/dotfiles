@@ -9,10 +9,6 @@ for _arg; do
   esac
 done
 
-_bundle_check() { brew bundle check --global --no-upgrade "$@"; }
-_cleanup_dry() { brew bundle cleanup --global </dev/null 2>&1; }
-_is_in_sync() { _bundle_check && [[ -z $(brew outdated) && $(_cleanup_dry) != *'Would uninstall'* ]]; }
-
 _apply_clean() { { brew autoremove || true; } && brew cleanup --prune=all -s; }
 _apply_install() { brew bundle install --global --upgrade --verbose && brew upgrade; }
 _apply_remove() { brew bundle cleanup --global --force; }
@@ -22,11 +18,11 @@ _preview_clean() {
   brew cleanup --prune=all -s --dry-run || true
 }
 _preview_install() {
-  _bundle_check --verbose 2>&1 | sed -n 's/^→ [A-Za-z]* \([^ ]*\) needs.*/\1/p' || true
+  brew bundle check --global --no-upgrade --verbose 2>&1 | sed -n 's/^→ [A-Za-z]* \([^ ]*\) needs.*/\1/p' || true
   brew outdated --quiet 2>/dev/null || true
 }
 _preview_remove() {
-  _cleanup_dry |
+  brew bundle cleanup --global </dev/null 2>&1 |
     awk '/brew cleanup`:/{exit} /^(Would|Run|==>)|Do you want|Invalid input/{next} {for(i=1;i<=NF;i++) print $i}' |
     grep -Fxf <(
       brew leaves --installed-on-request
@@ -48,12 +44,12 @@ _step() {
 }
 
 _prepend_path() { if [[ -d $1 && ":$PATH:" != *":$1:"* ]]; then export PATH="$1:$PATH"; fi; }
-_prepend_path /opt/homebrew/sbin
 _prepend_path /opt/homebrew/bin
+_prepend_path /opt/homebrew/sbin
 export HOMEBREW_NO_ENV_HINTS=1
 
 brew update || true
-_is_in_sync && exit
+[[ -z $(_preview_install 2>&1) && -z $(_preview_remove 2>&1) ]] && exit
 ((_check)) && exit 1
 
 _step 'Install' 'homebrew packages' install

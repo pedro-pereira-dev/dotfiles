@@ -27,92 +27,93 @@ dots_setup() {
 dots_sync() {
   link_file "$DOTFILES_WORKSPACE/dots" "$HOME/.local/bin/dots"
 
-  local hostd=$DOTFILES_WORKSPACE/hosts/bra-m0234.d
-  local sharedd=$DOTFILES_WORKSPACE/hosts/shared.d
+  local _hostd=$DOTFILES_WORKSPACE/hosts/bra-m0234.d
+  local _sharedd=$DOTFILES_WORKSPACE/hosts/shared.d
 
-  link_file "$hostd/conf_brewfile" "$HOME/.Brewfile"
-  # updates
-  link_file "$hostd/script_maintain_homebrew.sh" "$HOME/.local/bin/maintain-homebrew"
-  link_file "$hostd/script_maintain_macos.sh" "$HOME/.local/bin/maintain-macos"
-  link_file "$sharedd/script_maintain_podman_machine.sh" "$HOME/.local/bin/maintain-podman-machine"
-  link_file "$sharedd/script_update.sh" "$HOME/.local/bin/update"
+  link_file "$_hostd/conf_brewfile" "$HOME/.Brewfile"
+  # links update scripts
+  link_file "$_hostd/script_maintain_homebrew.sh" "$HOME/.local/bin/maintain-homebrew"
+  link_file "$_hostd/script_maintain_macos.sh" "$HOME/.local/bin/maintain-macos"
+  link_file "$_sharedd/script_maintain_podman_machine.sh" "$HOME/.local/bin/maintain-podman-machine"
+  link_file "$_sharedd/script_update.sh" "$HOME/.local/bin/update"
   "$HOME/.local/bin/update" --force
 
-  # installs bash
+  # sets homebrew bash as the user shell
   if brew list --versions bash >/dev/null 2>&1; then
-    # adds bash shell to shell list, if not already
-    if ! grep -qxF "$(brew --prefix bash)/bin/bash" /etc/shells; then
-      printf '%s\n' "$(brew --prefix bash)/bin/bash" | sudo tee -a /etc/shells >/dev/null
+    local _bash
+    _bash="$(brew --prefix bash)/bin/bash"
+    # adds bash to the shell list, if not already
+    if ! grep -qxF "$_bash" /etc/shells; then
+      printf '%s\n' "$_bash" | sudo tee -a /etc/shells >/dev/null
     fi
     # sets user shell to bash, if not already
-    if ! dscl . -read "/Users/$USER" UserShell | grep -qxF "UserShell: $(brew --prefix bash)/bin/bash"; then
-      sudo chsh -s "$(brew --prefix bash)/bin/bash" "$USER"
+    if ! dscl . -read "/Users/$USER" UserShell | grep -qxF "UserShell: $_bash"; then
+      sudo chsh -s "$_bash" "$USER"
     fi
   fi
 
-  # bash shell
-  link_file "$sharedd/conf_bash_profile.sh" "$HOME/.bash_profile"
-  link_file "$sharedd/conf_bashrc.sh" "$HOME/.bashrc"
+  # links bash configuration
+  link_file "$_sharedd/conf_bash_profile.sh" "$HOME/.bash_profile"
+  link_file "$_sharedd/conf_bashrc.sh" "$HOME/.bashrc"
 
-  # terminal tools
-  link_file "$sharedd/conf_alacritty.toml" "$HOME/.config/alacritty/alacritty.toml"
-  link_file "$sharedd/conf_tmux.conf" "$HOME/.config/tmux/tmux.conf"
+  # links terminal configuration
+  link_file "$_sharedd/conf_alacritty.toml" "$HOME/.config/alacritty/alacritty.toml"
+  link_file "$_sharedd/conf_tmux.conf" "$HOME/.config/tmux/tmux.conf"
 
-  # code
-  link_file "$sharedd/conf_neovim_init.lua" "$HOME/.config/nvim/init.lua"
-  link_file "$sharedd/conf_tmux.conf" "$HOME/.config/tmux/tmux.conf"
-  link_file "$sharedd/script_code.sh" "$HOME/.local/bin/code"
-  link_file "$sharedd/script_nvim_reloadable.sh" "$HOME/.local/bin/nvim-reloadable"
+  # links code tools
+  link_file "$_sharedd/conf_neovim_init.lua" "$HOME/.config/nvim/init.lua"
+  link_file "$_sharedd/script_code.sh" "$HOME/.local/bin/code"
+  link_file "$_sharedd/script_nvim_reloadable.sh" "$HOME/.local/bin/nvim-reloadable"
 
   # WIP --------------------------------------------------------------------------------------------------
-  link_file "$sharedd/conf_gitconfig" "$HOME/.gitconfig"
-  link_file "$sharedd/conf_gitconfig.mercedes" "$HOME/.gitconfig.mercedes"
-  link_file "$sharedd/conf_script_mbio_sudo_wrapper.sh" "$HOME/.local/bin/sudo"
-  link_file "$sharedd/conf_ssh.conf" "$HOME/.ssh/config"
+  link_file "$_sharedd/conf_gitconfig" "$HOME/.gitconfig"
+  link_file "$_sharedd/conf_gitconfig.mercedes" "$HOME/.gitconfig.mercedes"
+  link_file "$_hostd/script_mbio_sudo_wrapper.sh" "$HOME/.local/bin/sudo"
+  link_file "$_sharedd/conf_ssh.conf" "$HOME/.ssh/config"
   # WIP --------------------------------------------------------------------------------------------------
 
   # forces karabiner configuration from dotfiles
   mkdir -p "$HOME/.config/karabiner"
-  install -m 644 "$hostd/conf_karabiner.json" "$HOME/.config/karabiner/karabiner.json"
+  install -m 644 "$_hostd/conf_karabiner.json" "$HOME/.config/karabiner/karabiner.json"
 
-  # forces rectangle configuration from dotfiles if it has changed
-  if ! cmp -s "$DOTFILES_WORKSPACE/hosts/bra-m0234.d/conf_rectangle.json" "$HOME/.local/state/rectangle/applied.json"; then
+  # forces rectangle configuration from dotfiles, if it has changed
+  if ! cmp -s "$_hostd/conf_rectangle.json" "$HOME/.local/state/rectangle/applied.json"; then
     osascript -e 'if application "Rectangle" is running then tell application "Rectangle" to quit'
-    jq '(.defaults | map_values(.[])) + .shortcuts' "$DOTFILES_WORKSPACE/hosts/bra-m0234.d/conf_rectangle.json" |
+    jq '(.defaults | map_values(.[])) + .shortcuts' "$_hostd/conf_rectangle.json" |
       plutil -convert xml1 -o - - | defaults import com.knollsoft.Rectangle -
     open -a Rectangle
     mkdir -p "$HOME/.local/state/rectangle"
-    cp "$DOTFILES_WORKSPACE/hosts/bra-m0234.d/conf_rectangle.json" "$HOME/.local/state/rectangle/applied.json"
+    cp "$_hostd/conf_rectangle.json" "$HOME/.local/state/rectangle/applied.json"
   fi
 
   # forces alttab configuration from dotfiles
   osascript -e 'if application "AltTab" is running then tell application "AltTab" to quit'
-  defaults import com.lwouis.alt-tab-macos "$hostd/conf_alttab.plist"
+  defaults import com.lwouis.alt-tab-macos "$_hostd/conf_alttab.plist"
   open -a AltTab
 
-  # uses sudo touch id
-  local sudo_local=$'auth       optional       /opt/homebrew/lib/pam/pam_reattach.so\nauth       sufficient     pam_tid.so'
-  if ! cmp -s /etc/pam.d/sudo_local - <<<"$sudo_local"; then
-    sudo tee /etc/pam.d/sudo_local <<<"$sudo_local" >/dev/null
+  # enables touch id for sudo
+  local _sudo_local=$'auth       optional       /opt/homebrew/lib/pam/pam_reattach.so\nauth       sufficient     pam_tid.so'
+  if ! cmp -s /etc/pam.d/sudo_local - <<<"$_sudo_local"; then
+    sudo tee /etc/pam.d/sudo_local <<<"$_sudo_local" >/dev/null
   fi
 
-  # replace pinned apps in one write, in the order above
-  local -a apps=(
+  # replaces pinned dock apps in one write
+  local -a _apps=(
     "/Applications/Alacritty.app"
     "/Applications/Google Chrome.app"
     "/Applications/Microsoft Teams.app"
     "/Applications/Microsoft Outlook.app"
   )
-  local -a tiles=(-array)
-  local app
-  for app in "${apps[@]}"; do
-    [[ -d $app ]] || continue
-    tiles+=("<dict><key>tile-data</key><dict><key>file-data</key><dict><key>_CFURLString</key><string>$app</string><key>_CFURLStringType</key><integer>0</integer></dict></dict></dict>")
+  local -a _tiles=(-array)
+  local _app
+  for _app in "${_apps[@]}"; do
+    [[ -d $_app ]] || continue
+    _tiles+=("<dict><key>tile-data</key><dict><key>file-data</key><dict><key>_CFURLString</key><string>$_app</string><key>_CFURLStringType</key><integer>0</integer></dict></dict></dict>")
   done
-  defaults write com.apple.dock persistent-apps "${tiles[@]}"
+  defaults write com.apple.dock persistent-apps "${_tiles[@]}"
 
   # syncs Open at Login with the installed apps in this list
-  local -a login_items=(
+  local -a _login_items=(
     "/Applications/Alacritty.app"
     "/Applications/Google Chrome.app"
     "/Applications/Microsoft Outlook.app"
@@ -120,7 +121,7 @@ dots_sync() {
     "/Applications/Rectangle.app"
     "/Applications/Stay.app"
   )
-  osascript - "${login_items[@]}" <<'APPLESCRIPT'
+  osascript - "${_login_items[@]}" <<'APPLESCRIPT'
 on run appPaths
   tell application "System Events"
     set installedPaths to {}
@@ -140,7 +141,7 @@ end run
 APPLESCRIPT
 
   # overrides settings not in the ui
-  local domain
+  local _domain
   defaults write -g AppleFontSmoothing -int 2                                  # smooths the edges of on-screen text
   defaults write -g ApplePressAndHoldEnabled -bool false                       # holding a letter repeats it instead of showing accent choices
   defaults write -g AppleShowAllFiles -bool true                               # shows hidden files
@@ -152,14 +153,14 @@ APPLESCRIPT
   defaults write com.apple.dock launchanim -bool false                         # stops the dock icon from bouncing when an app opens
   defaults write com.apple.finder QuitMenuItem -bool true                      # adds quit to the finder menu
   defaults write com.apple.finder _FXShowPosixPathInTitle -bool true           # shows the full file path in finder window titles
-  for domain in com.apple.AppleMultitouchTrackpad com.apple.driver.AppleBluetoothMultitouch.trackpad; do
-    defaults write "$domain" MouseHorizontalScroll -bool true                  # enables side-to-side scrolling
-    defaults write "$domain" MouseMomentumScroll -bool false                   # scrolling stops after scrolling stops
-    defaults write "$domain" MouseVerticalScroll -bool true                    # enables up-and-down scrolling
-    defaults write "$domain" TrackpadHorizScroll -int 1                        # enables horizontal scrolling
-    defaults write "$domain" TrackpadMomentumScroll -bool false                # scrolling stops when you lift your fingers
-    defaults write "$domain" TrackpadScroll -bool true                         # enables up-and-down scrolling
-    defaults write "$domain" TrackpadTwoFingerFromRightEdgeSwipeGesture -int 0 # swiping in from the right edge does nothing
+  for _domain in com.apple.AppleMultitouchTrackpad com.apple.driver.AppleBluetoothMultitouch.trackpad; do
+    defaults write "$_domain" MouseHorizontalScroll -bool true                  # enables side-to-side scrolling
+    defaults write "$_domain" MouseMomentumScroll -bool false                   # scrolling stops after scrolling stops
+    defaults write "$_domain" MouseVerticalScroll -bool true                    # enables up-and-down scrolling
+    defaults write "$_domain" TrackpadHorizScroll -int 1                        # enables horizontal scrolling
+    defaults write "$_domain" TrackpadMomentumScroll -bool false                # scrolling stops when you lift your fingers
+    defaults write "$_domain" TrackpadScroll -bool true                         # enables up-and-down scrolling
+    defaults write "$_domain" TrackpadTwoFingerFromRightEdgeSwipeGesture -int 0 # swiping in from the right edge does nothing
   done
 
   # restarts the interface apps so they pick up the changes

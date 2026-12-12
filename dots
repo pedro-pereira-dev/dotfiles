@@ -2,34 +2,38 @@
 
 # attempts to run script from the same execution directory - ie running from /tmp
 # if scripts do not exist, tries running from the workspace directory - ie running from cloned dotfiles workspace
-# if no workspace directory exists, sets up the latest tarball on /tmp
-# sources scripts and execute the appropriate dots command from /tmp
+# if no workspace directory exists, sets up the latest tarball on a temporary directory
+# sources scripts and execute the appropriate dots command from the temporary directory
 set -euo pipefail
 
 _main() {
   export DOTFILES_BRANCH=${DOTFILES_BRANCH:-main}
   export DOTFILES_URL=${DOTFILES_URL:-https://github.com/pedro-pereira-dev/dotfiles}
-  export DOTFILES_WORKSPACE="$HOME/workspace/personal/dotfiles"
+  export DOTFILES_WORKSPACE=${DOTFILES_WORKSPACE:-$HOME/workspace/personal/dotfiles}
 
-  local root _script
-  root=$(cd "$(dirname "${BASH_SOURCE[0]}")" 2>/dev/null && pwd) ||
-    root=""
+  local _command _script _root="" _tmp
+  # guards against curl | bash command
+  if [[ -n ${BASH_SOURCE[0]-} && -f ${BASH_SOURCE[0]} ]]; then
+    _root=$(cd "$(dirname "${BASH_SOURCE[0]}")" 2>/dev/null && pwd) ||
+      _root=""
+  fi
 
-  if [[ ! -d $root/scripts && -x $DOTFILES_WORKSPACE/dots && -d $DOTFILES_WORKSPACE/scripts ]]; then
+  if [[ ! -d $_root/scripts && -x $DOTFILES_WORKSPACE/dots && -d $DOTFILES_WORKSPACE/scripts ]]; then
     exec "$DOTFILES_WORKSPACE/dots" "$@"
   fi
 
-  if [[ ! -d $root/scripts ]]; then
-    rm -fr /tmp/dotfiles
-    mkdir -p /tmp/dotfiles
+  if [[ ! -d $_root/scripts ]]; then
+    if [[ -n ${DOTS_FETCHED-} ]]; then return 1; fi
+    export DOTS_FETCHED=1
+    _tmp=$(mktemp -d)
     printf 'Downloading the latest dotfiles tarball...\n'
     curl -fsSL "$DOTFILES_URL/archive/refs/heads/$DOTFILES_BRANCH.tar.gz" |
-      tar -xz --strip-components=1 -C /tmp/dotfiles
-    exec /tmp/dotfiles/dots "$@"
+      tar -xz --strip-components=1 -C "$_tmp"
+    exec "$_tmp/dots" "$@"
   fi
 
-  export DOTS_ROOT="$root"
-  local _command=${1-}
+  export DOTS_ROOT="$_root"
+  _command=${1-}
   shift || true
 
   for _script in \

@@ -1,24 +1,34 @@
 #!/usr/bin/env bash
 # shellcheck disable=SC2154
 
+_get_parameter() {
+  local _arg _flag=$1 _next=0
+  shift
+  for _arg; do
+    if ((_next)); then
+      if [[ $_arg == -* ]]; then return 1; fi
+      printf '%s\n' "$_arg" && return 0
+    fi
+    case $_arg in
+    "$_flag") _next=1 ;;
+    "$_flag="*) printf '%s\n' "${_arg#*=}" && return 0 ;;
+    esac
+  done
+  return 1
+}
+
 select_host() {
-  local host
-
-  host=$(get_parameter --host "$@") || true
-  if [[ -z $host ]]; then
-    host=$(hostname -s)
-  fi
-
-  if [[ ! -f $DOTS_ROOT/hosts/$host.sh ]] && command -v fzf >/dev/null; then
-    if ! host=$(find "$DOTS_ROOT/hosts" -mindepth 1 -maxdepth 1 -type f -name '*.sh' -exec basename {} .sh \; | fzf); then
+  local _host
+  _host=$(_get_parameter --host "$@") || true
+  if [[ -z $_host ]]; then _host=$(hostname -s); fi
+  if [[ ! -f $DOTS_ROOT/hosts/$_host.sh ]] && command -v fzf >/dev/null; then
+    if ! _host=$(find "$DOTS_ROOT/hosts" -mindepth 1 -maxdepth 1 -type f -name '*.sh' -exec basename {} .sh \; | fzf); then
       return 1
     fi
   fi
-
-  if [[ ! -f $DOTS_ROOT/hosts/$host.sh ]]; then
-    printf '%s - no dotfiles configuration\n' "$host" >&2
+  if [[ ! -f $DOTS_ROOT/hosts/$_host.sh ]]; then
+    printf '%s - no dotfiles configuration\n' "$_host" >&2
     return 1
   fi
-
-  printf '%s\n' "$host"
+  printf '%s\n' "$_host"
 }

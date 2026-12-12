@@ -21,7 +21,14 @@ _prepend_path() {
 _prepend_path \
   "$HOME/.local/bin" \
   /opt/homebrew/bin \
-  /opt/homebrew/sbin
+  /opt/homebrew/sbin \
+  /opt/homebrew/opt/coreutils/libexec/gnubin \
+  /opt/homebrew/opt/diffutils/libexec/gnubin \
+  /opt/homebrew/opt/findutils/libexec/gnubin \
+  /opt/homebrew/opt/gawk/libexec/gnubin \
+  /opt/homebrew/opt/gnu-sed/libexec/gnubin \
+  /opt/homebrew/opt/gnu-tar/libexec/gnubin \
+  /opt/homebrew/opt/grep/libexec/gnubin
 unset -f _prepend_path
 
 # Fast robbyrussell-style Bash prompt

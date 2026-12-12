@@ -9,13 +9,27 @@ for _arg; do
   esac
 done
 
+_is_in_sync() { [[ $_updates == *'No new software available'* ]]; }
 _updates=$(softwareupdate --list 2>&1)
-if [[ $_updates == *'No new software available'* ]]; then printf 'No new software available.\n' && exit 0; fi
+
+_apply_install() { softwareupdate --install --all --no-scan; }
+
+_preview_install() { sed -n 's/^\* Label: //p' <<<"$_updates" | grep . || printf '%s\n' "$_updates"; }
+
+_step() {
+  local _action=$3 _subject=$2 _verb=$1
+  local _answer _preview
+  _preview=$("_preview_$_action" 2>&1)
+  [[ -n $_preview ]] || return 0
+  if ! ((_force)); then
+    printf '%s\n' "$_preview"
+    read -rp "$_verb $_subject? [Y/n] " _answer
+    [[ -z $_answer || $_answer == [yY]* ]] || return 0
+  fi
+  "_apply_$_action"
+}
+
+_is_in_sync && exit
 ((_check)) && exit 1
 
-if ! ((_force)); then
-  read -rp 'Install available macOS updates? [Y/n] ' _answer
-  [[ -z $_answer || $_answer == [yY]* ]] || exit 0
-fi
-
-softwareupdate --install --all --no-scan
+_step 'Install' 'macOS updates' install
