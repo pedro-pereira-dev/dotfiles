@@ -55,6 +55,8 @@ dots_sync() {
   # links bash configuration
   link_file "$_sharedd/conf_bash_profile.sh" "$HOME/.bash_profile"
   link_file "$_sharedd/conf_bashrc.sh" "$HOME/.bashrc"
+  link_file "$_sharedd/conf_bashrc_prepend_path.sh" "$HOME/.bashrc.d/conf_bashrc_prepend_path.sh"
+  link_file "$_sharedd/conf_bashrc_set_prompt.sh" "$HOME/.bashrc.d/conf_bashrc_set_prompt.sh"
 
   # links terminal configuration
   link_file "$_sharedd/conf_alacritty.toml" "$HOME/.config/alacritty/alacritty.toml"
