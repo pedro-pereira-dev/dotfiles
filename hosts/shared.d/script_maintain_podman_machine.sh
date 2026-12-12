@@ -6,32 +6,33 @@ for _arg; do
   case $_arg in
   --check) _check=1 ;;
   -f | --force) _force=1 ;;
-  *) printf 'unknown argument: %s\n' "$_arg" >&2; exit 2 ;;
   esac
 done
 
-_ensure_machine() {
-  podman machine list --format '{{.Name}}' | grep -qx 'podman-machine-default\*\?' ||
-    podman machine init --cpus 4 --disk-size 32 --memory 8192
-  podman machine start >/dev/null 2>&1 || true
+podman machine list --format '{{.Name}}' | grep -q . || podman machine init --cpus 4 --disk-size 32 --memory 8192
+podman machine start >/dev/null 2>&1 || true
+
+_is_in_sync() { [[ $_updates == *'No updates available'* ]]; }
+_updates=$(podman machine ssh 'sudo rpm-ostree upgrade --check' 2>&1 || true)
+
+_apply_upgrade() { podman machine ssh 'sudo rpm-ostree upgrade' && podman machine restart >/dev/null; }
+
+_preview_upgrade() { printf '%s\n' "$_updates"; }
+
+_step() {
+  local _action=$3 _subject=$2 _verb=$1
+  local _answer _preview
+  _preview=$("_preview_$_action" 2>&1)
+  [[ -n $_preview ]] || return 0
+  if ! ((_force)); then
+    printf '%s\n' "$_preview"
+    read -rp "$_verb $_subject? [Y/n] " _answer
+    [[ -z $_answer || $_answer == [yY]* ]] || return 0
+  fi
+  "_apply_$_action"
 }
 
-_preview_upgrade() {
-  local _output
-  _output=$(podman machine ssh 'sudo rpm-ostree upgrade --check' 2>&1) || { printf '%s\n' "$_output"; return 1; }
-  [[ $_output == *'No upgrade available'* ]] || printf '%s\n' "$_output"
-}
-
-podman machine list >/dev/null 2>&1 || exit 1
-_ensure_machine
-
-_preview=$(_preview_upgrade) || { printf '%s\n' "$_preview" >&2; exit 1; }
-[[ -z $_preview ]] && exit 0
-printf '%s\n' "$_preview"
+_is_in_sync && exit
 ((_check)) && exit 1
 
-if ! ((_force)); then
-  read -rp 'Upgrade Podman machine OS? [Y/n] ' _answer
-  [[ -z $_answer || $_answer == [yY]* ]] || exit 0
-fi
-podman machine ssh 'sudo rpm-ostree upgrade' && podman machine restart >/dev/null
+_step 'Upgrade' 'Podman machine OS' upgrade
