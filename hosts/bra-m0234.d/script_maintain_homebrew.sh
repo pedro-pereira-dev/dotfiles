@@ -10,7 +10,7 @@ for _arg; do
 done
 
 _apply_clean() { { brew autoremove || true; } && brew cleanup --prune=all -s; }
-_apply_install() { brew bundle install --global --upgrade --verbose && brew upgrade; }
+_apply_install() { brew bundle install --global --upgrade --verbose && brew upgrade --yes; }
 _apply_remove() { brew bundle cleanup --global --force; }
 
 _preview_clean() {

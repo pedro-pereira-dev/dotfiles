@@ -13,10 +13,12 @@ brew "gnu-tar"
 brew "grep"
 
 # system
-brew "bash"         # latest shell
-brew "gnupg"        # gpg signing keys
-brew "openssh"      # ssh tools
-brew "pam-reattach" # sudo touch id
+brew "bash"            # latest shell
+brew "ca-certificates" # updated system certificates
+brew "gnupg"           # gpg signing keys
+brew "openssh"         # ssh tools
+brew "openssl"         # updated system certificates
+brew "pam-reattach"    # sudo touch id
 
 # basics
 brew "curl"    # file fetcher
