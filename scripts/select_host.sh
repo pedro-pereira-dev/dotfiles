@@ -20,11 +20,15 @@ _get_parameter() {
 select_host() {
   local _host
   _host=$(_get_parameter --host "$@") || true
-  if [[ -z $_host ]]; then _host=$(hostname -s); fi
+  if [[ -z $_host ]]; then _host=$(hostname -s 2>/dev/null) || true; fi
   if [[ ! -f $DOTS_ROOT/hosts/$_host.sh ]] && command -v fzf >/dev/null; then
     if ! _host=$(find "$DOTS_ROOT/hosts" -mindepth 1 -maxdepth 1 -type f -name '*.sh' -exec basename {} .sh \; | fzf); then
       return 1
     fi
+  fi
+  if [[ -z $_host ]] && ! command -v fzf >/dev/null; then
+    printf 'unable to determine host: hostname failed and fzf not found, use --host\n' >&2
+    return 1
   fi
   if [[ ! -f $DOTS_ROOT/hosts/$_host.sh ]]; then
     printf '%s - no dotfiles configuration\n' "$_host" >&2
