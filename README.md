@@ -14,10 +14,19 @@ With a clone it runs the clone as is. Run `dots update` to refresh it.
 ## Usage
 
 ```
-dots bootstrap                       reserved, currently empty
+dots bootstrap --password PASS [--host NAME] [--installer URL] [--branch NAME]
+                                     wipes the host disk, installs gentoo, creates the user, then install
 dots update                          clone the workspace, or fetch origin and reset it hard
 dots sync      [--host NAME]        links files and applies settings for the host
 dots install   [--host NAME]        installs dependencies, then update and sync
 ```
 
 Hosts live in `hosts/<hostname>.sh` and define `dots_setup` (dependencies) and `dots_sync` (links and settings).
+
+## Bootstrap
+
+From a live environment, as root:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/pedro-pereira-dev/dotfiles/main/dots | bash -s -- bootstrap --password secret
+```

@@ -1,5 +1,54 @@
 #!/usr/bin/env bash
+# shellcheck disable=SC2046,SC2154
+
+_get_partition() { lsblk -nro NAME,TYPE "$1" | awk -v n="$2" '$2 == "part" && $1 ~ n"$" {print "/dev/"$1; exit}'; }
 
 dots_bootstrap() {
-  :
+  local _branch _host _installer _password
+
+  _host=$(select_host "$@") || return 1
+  _password=$(_get_parameter --password "$@") || { printf 'missing required argument --password\n' >&2 && return 1; }
+
+  _installer=$(_get_parameter --installer "$@") || _installer=https://raw.githubusercontent.com/pedro-pereira-dev/gentoo-installer
+  _branch=$(_get_parameter --branch "$@") || _branch=main
+
+  source "$DOTS_ROOT/hosts/$_host.sh"
+
+  : "${_DISK:?missing required variable _DISK}"
+  : "${_USER:?missing required variable _USER}"
+
+  : "${_BOOT_SIZE:?missing required variable _BOOT_SIZE}"
+  : "${_SWAP_SIZE:?missing required variable _SWAP_SIZE}"
+  : "${_ROOT_SIZE?missing required variable _ROOT_SIZE}"
+
+  wipefs -a $(lsblk -nrpo NAME "$_DISK" | tac)
+  find /dev/disk -type l -exec sh -c '[ ! -e "$1" ] && rm -f "$1"' _ {} \;
+  printf 'g,n,,,%s,Y,n,,,%s,Y,n,,,%s,Y,w,' "$_BOOT_SIZE" "$_SWAP_SIZE" "$_ROOT_SIZE" | tr , '\n' |
+    fdisk "$_DISK"
+
+  yes '' |
+    bash <(curl -fsSL "$_installer/refs/heads/$_branch/install.sh") \
+      --hostname "$_host" \
+      --password "$_password" \
+      \
+      --boot "$(_get_partition "$_DISK" 1)" \
+      --swap "$(_get_partition "$_DISK" 2)" \
+      --root "$(_get_partition "$_DISK" 3)" \
+      \
+      --keymap pt-latin9 \
+      --timezone Europe/Lisbon \
+      \
+      --desktop
+
+  chroot /mnt /bin/bash <<EOF
+env-update && source /etc/profile
+
+useradd -G wheel -ms /bin/bash $_USER
+echo '$_USER:$_password' | chpasswd
+
+emerge --ask=n -1n dev-vcs/git
+curl -fsSL ${DOTFILES_URL/github.com/raw.githubusercontent.com}/$DOTFILES_BRANCH/dots |
+  DOTFILES_BRANCH=$DOTFILES_BRANCH DOTFILES_URL=$DOTFILES_URL \
+  bash -s -- install --host $_host
+EOF
 }
