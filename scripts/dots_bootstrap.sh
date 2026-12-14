@@ -26,7 +26,7 @@ dots_bootstrap() {
   printf 'g,n,,,%s,Y,n,,,%s,Y,n,,,%s,Y,w,' "$_BOOT_SIZE" "$_SWAP_SIZE" "$_ROOT_SIZE" | tr , '\n' |
     fdisk "$_DISK"
 
-  yes '' |
+  printf '\n' |
     bash <(curl -fsSL "$_installer/refs/heads/$_branch/install.sh") \
       --hostname "$_host" \
       --password "$_password" \
