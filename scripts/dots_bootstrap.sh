@@ -23,7 +23,7 @@ dots_bootstrap() {
 
   wipefs -a $(lsblk -nrpo NAME "$_DISK" | tac)
   find /dev/disk -type l -exec sh -c '[ ! -e "$1" ] && rm -f "$1"' _ {} \;
-  printf 'g,n,,,%s,Y,n,,,%s,Y,n,,,%s,Y,w,' "$_BOOT_SIZE" "$_SWAP_SIZE" "$_ROOT_SIZE" | tr , '\n' |
+  printf 'g,n,,,%s,Y,n,,,%s,Y,n,,,%s,Y,t,1,uefi,t,2,swap,t,3,linux,w,' "$_BOOT_SIZE" "$_SWAP_SIZE" "$_ROOT_SIZE" | tr , '\n' |
     fdisk "$_DISK"
 
   printf '\n' |
@@ -48,7 +48,7 @@ echo '$_USER:$_password' | chpasswd
 
 emerge --ask=n -1n dev-vcs/git
 curl -fsSL ${DOTFILES_URL/github.com/raw.githubusercontent.com}/$DOTFILES_BRANCH/dots |
-  DOTFILES_BRANCH=$DOTFILES_BRANCH DOTFILES_URL=$DOTFILES_URL \
+  DOTFILES_BRANCH=$DOTFILES_BRANCH DOTFILES_URL=$DOTFILES_URL DOTS_FETCHED= \
   bash -s -- install --host $_host
 EOF
 }

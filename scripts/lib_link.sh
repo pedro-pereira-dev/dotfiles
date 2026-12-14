@@ -4,7 +4,7 @@ _linked_targets=()
 
 link_file() {
   local _sudo=()
-  if [[ ${1-} == --root ]]; then _sudo=(sudo) && shift; fi
+  if [[ ${1-} == --root ]]; then _sudo=(run_as_root) && shift; fi
   if [[ $# -ne 2 ]]; then return 1; fi
 
   local _source=$1 _target=$2

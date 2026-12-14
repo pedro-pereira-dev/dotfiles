@@ -14,4 +14,6 @@ dots_setup() {
 
 dots_sync() {
   link_file "$DOTFILES_WORKSPACE/dots" "$HOME/.local/bin/dots"
+
+  echo "done"
 }
