@@ -29,8 +29,10 @@ dots_sync() {
   local _hostd=$DOTFILES_WORKSPACE/hosts/bra-m0234.d
   local _sharedd=$DOTFILES_WORKSPACE/hosts/shared.d
 
+  # system packages
   link_file "$_hostd/conf_brewfile" "$HOME/.Brewfile"
-  # links update scripts
+
+  # system updates
   link_file "$_hostd/script_maintain_homebrew.sh" "$HOME/.local/bin/maintain-homebrew"
   link_file "$_hostd/script_maintain_macos.sh" "$HOME/.local/bin/maintain-macos"
   link_file "$_sharedd/script_maintain_podman_machine.sh" "$HOME/.local/bin/maintain-podman-machine"
@@ -51,17 +53,17 @@ dots_sync() {
     fi
   fi
 
-  # links bash configuration
+  # bash
   link_file "$_sharedd/conf_bash_profile.sh" "$HOME/.bash_profile"
   link_file "$_sharedd/conf_bashrc.sh" "$HOME/.bashrc"
   link_file "$_sharedd/conf_bashrc_prepend_path.sh" "$HOME/.bashrc.d/conf_bashrc_prepend_path.sh"
   link_file "$_sharedd/conf_bashrc_set_prompt.sh" "$HOME/.bashrc.d/conf_bashrc_set_prompt.sh"
 
-  # links terminal configuration
+  # terminal emulator
   link_file "$_sharedd/conf_alacritty.toml" "$HOME/.config/alacritty/alacritty.toml"
   link_file "$_sharedd/conf_tmux.conf" "$HOME/.config/tmux/tmux.conf"
 
-  # links code tools
+  # coding tools
   link_file "$_sharedd/conf_neovim_init.lua" "$HOME/.config/nvim/init.lua"
   link_file "$_sharedd/script_code.sh" "$HOME/.local/bin/code"
   link_file "$_sharedd/script_nvim_reloadable.sh" "$HOME/.local/bin/nvim-reloadable"
@@ -113,7 +115,7 @@ dots_sync() {
   done
   defaults write com.apple.dock persistent-apps "${_tiles[@]}"
 
-  # syncs Open at Login with the installed apps in this list
+  # syncs 'open at login' with the installed apps in this list
   local -a _login_items=(
     "/Applications/Alacritty.app"
     "/Applications/Google Chrome.app"

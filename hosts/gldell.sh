@@ -17,5 +17,27 @@ dots_setup() {
 dots_sync() {
   link_file "$DOTFILES_WORKSPACE/dots" "$HOME/.local/bin/dots"
 
+  local _hostd=$DOTFILES_WORKSPACE/hosts/gldell.d
+  local _sharedd=$DOTFILES_WORKSPACE/hosts/shared.d
+
+  # system updates
+  link_file "$_sharedd/script_update.sh" "$HOME/.local/bin/update"
+  "$HOME/.local/bin/update" --force
+
+  # bash
+  link_file "$_sharedd/conf_bash_profile.sh" "$HOME/.bash_profile"
+  link_file "$_sharedd/conf_bashrc.sh" "$HOME/.bashrc"
+  link_file "$_sharedd/conf_bashrc_prepend_path.sh" "$HOME/.bashrc.d/conf_bashrc_prepend_path.sh"
+  link_file "$_sharedd/conf_bashrc_set_prompt.sh" "$HOME/.bashrc.d/conf_bashrc_set_prompt.sh"
+
+  # terminal emulator
+  link_file "$_sharedd/conf_alacritty.toml" "$HOME/.config/alacritty/alacritty.toml"
+  link_file "$_sharedd/conf_tmux.conf" "$HOME/.config/tmux/tmux.conf"
+
+  # coding tools
+  link_file "$_sharedd/conf_neovim_init.lua" "$HOME/.config/nvim/init.lua"
+  link_file "$_sharedd/script_code.sh" "$HOME/.local/bin/code"
+  link_file "$_sharedd/script_nvim_reloadable.sh" "$HOME/.local/bin/nvim-reloadable"
+
   echo "done"
 }
