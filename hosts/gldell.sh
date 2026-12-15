@@ -21,6 +21,7 @@ dots_sync() {
   local _sharedd=$DOTFILES_WORKSPACE/hosts/shared.d
 
   # system updates
+  link_file "$_sharedd/script_maintain_portage.sh" "$HOME/.local/bin/maintain-portage"
   link_file "$_sharedd/script_update.sh" "$HOME/.local/bin/update"
   "$HOME/.local/bin/update" --force
 

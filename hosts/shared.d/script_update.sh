@@ -15,5 +15,6 @@ _run() { if command -v "$1" >/dev/null; then "$@" || _status=1; fi; }
 _run maintain-macos "$@"
 _run maintain-homebrew "$@"
 _run maintain-podman-machine "$@"
+_run maintain-portage "$@"
 
 if ((_check)); then exit "$_status"; fi

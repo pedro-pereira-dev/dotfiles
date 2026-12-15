@@ -35,7 +35,7 @@ dots_sync() {
   # system updates
   link_file "$_hostd/script_maintain_homebrew.sh" "$HOME/.local/bin/maintain-homebrew"
   link_file "$_hostd/script_maintain_macos.sh" "$HOME/.local/bin/maintain-macos"
-  link_file "$_sharedd/script_maintain_podman_machine.sh" "$HOME/.local/bin/maintain-podman-machine"
+  link_file "$_hostd/script_maintain_podman_machine.sh" "$HOME/.local/bin/maintain-podman-machine"
   link_file "$_sharedd/script_update.sh" "$HOME/.local/bin/update"
   "$HOME/.local/bin/update" --force
 

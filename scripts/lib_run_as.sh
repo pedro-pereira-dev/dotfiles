@@ -1,13 +1,10 @@
 #!/usr/bin/env bash
 
-is_root() { [[ $(id -u) -eq 0 ]]; }
 is_user() { [[ $(id -u) -eq $(id -u "$1") ]]; }
 
 run_as_root() {
-  if is_root; then
+  if [[ $EUID -eq 0 ]]; then
     "$@"
-  elif command -v doas >/dev/null; then
-    doas "$@"
   elif command -v sudo >/dev/null; then
     sudo "$@"
   else
@@ -16,11 +13,9 @@ run_as_root() {
 }
 
 run_as_user() {
-  local _user=$1
-  shift
-  if is_user "$_user"; then
-    "$@"
+  if is_user "$1"; then
+    "${@:2}"
   else
-    run_as_root su - "$_user" -c "$(printf '%q ' "$@")"
+    run_as_root su - "$1" -c "$(printf '%q ' "${@:2}")"
   fi
 }
