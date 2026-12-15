@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# shellcheck disable=SC2046,SC2154
+# shellcheck disable=SC2046
 
 _get_partition() { lsblk -nro NAME,TYPE "$1" | awk -v n="$2" '$2 == "part" && $1 ~ n"$" {print "/dev/"$1; exit}'; }
 

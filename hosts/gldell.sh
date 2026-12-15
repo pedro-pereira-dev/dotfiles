@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# shellcheck disable=SC2034
 
 _DISK=/dev/nvme0n1
 _USER=chuck
@@ -9,7 +8,10 @@ _SWAP_SIZE=+16G
 _ROOT_SIZE=''
 
 dots_setup() {
-  :
+  # installs git
+  if ! command -v git >/dev/null; then
+    run_as_root emerge --ask=n -1n dev-vcs/git
+  fi
 }
 
 dots_sync() {

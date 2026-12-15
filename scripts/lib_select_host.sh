@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# shellcheck disable=SC2154
 
 _get_parameter() {
   local _arg _flag=$1 _next=0
