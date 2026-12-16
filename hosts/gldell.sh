@@ -20,6 +20,11 @@ dots_sync() {
   local _hostd=$DOTFILES_WORKSPACE/hosts/gldell.d
   local _sharedd=$DOTFILES_WORKSPACE/hosts/shared.d
 
+  # system configuration
+  link_file --root "$_hostd/conf_portage_package_declare" "/etc/portage/package.declare"
+  link_file --root "$_sharedd/conf_portage_overlays.conf" "/etc/portage/repos.conf/overlays.conf"
+  link_file --root "$_sharedd/conf_portage_package_mask" "/etc/portage/package.mask"
+
   # system updates
   link_file "$_sharedd/script_maintain_portage.sh" "$HOME/.local/bin/maintain-portage"
   link_file "$_sharedd/script_update.sh" "$HOME/.local/bin/update"

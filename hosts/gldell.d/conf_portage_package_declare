@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+
+# base system
+app-admin/sudo
+
+app-editors/neovim
+app-misc/tmux
+dev-vcs/git
+x11-terms/alacritty

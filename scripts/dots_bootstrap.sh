@@ -42,11 +42,15 @@ dots_bootstrap() {
 
   chroot /mnt /bin/bash <<EOF
 env-update && source /etc/profile
+emerge --ask=n -1n app-admin/sudo dev-vcs/git
+
+mkdir -p /etc/sudoers.d
+echo '%wheel ALL=(ALL:ALL) ALL' > /etc/sudoers.d/wheel
+chmod 0440 /etc/sudoers.d/wheel
 
 useradd -G wheel -ms /bin/bash $_USER
 echo '$_USER:$_password' | chpasswd
 
-emerge --ask=n -1n dev-vcs/git
 curl -fsSL ${DOTFILES_URL/github.com/raw.githubusercontent.com}/$DOTFILES_BRANCH/dots |
   DOTFILES_BRANCH=$DOTFILES_BRANCH DOTFILES_URL=$DOTFILES_URL DOTS_FETCHED= \
   bash -s -- install --host $_host
