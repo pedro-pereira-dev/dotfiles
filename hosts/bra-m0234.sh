@@ -30,16 +30,16 @@ dots_sync() {
   local _sharedd=$DOTFILES_WORKSPACE/hosts/shared.d
 
   # system packages
-  link_file "$_hostd/conf_brewfile" "$HOME/.Brewfile"
+  link_file "$_hostd/bra-m0234_conf_homebrew_brewfile.rb" "$HOME/.Brewfile"
 
   # custom sudo wrapper to overcome self-service menu
-  link_file "$_hostd/script_mbio_sudo_wrapper.sh" "$HOME/.local/bin/sudo"
+  link_file "$_hostd/bra-m0234_script_sudo_mbio_wrapper.sh" "$HOME/.local/bin/sudo"
 
   # system updates
-  link_file "$_hostd/script_maintain_homebrew.sh" "$HOME/.local/bin/maintain-homebrew"
-  link_file "$_hostd/script_maintain_macos.sh" "$HOME/.local/bin/maintain-macos"
-  link_file "$_hostd/script_maintain_podman_machine.sh" "$HOME/.local/bin/maintain-podman-machine"
-  link_file "$_sharedd/script_update.sh" "$HOME/.local/bin/update"
+  link_file "$_hostd/bra-m0234_script_maintain_homebrew.sh" "$HOME/.local/bin/maintain-homebrew"
+  link_file "$_hostd/bra-m0234_script_maintain_macos.sh" "$HOME/.local/bin/maintain-macos"
+  link_file "$_hostd/bra-m0234_script_maintain_podman_machine.sh" "$HOME/.local/bin/maintain-podman-machine"
+  link_file "$_sharedd/shared_script_update.sh" "$HOME/.local/bin/update"
   "$HOME/.local/bin/update" --force
 
   # sets homebrew bash as the user shell
@@ -57,43 +57,43 @@ dots_sync() {
   fi
 
   # bash
-  link_file "$_sharedd/conf_bash_profile.sh" "$HOME/.bash_profile"
-  link_file "$_sharedd/conf_bashrc.sh" "$HOME/.bashrc"
-  link_file "$_sharedd/conf_bashrc_prepend_path.sh" "$HOME/.bashrc.d/conf_bashrc_prepend_path.sh"
-  link_file "$_sharedd/conf_bashrc_set_prompt.sh" "$HOME/.bashrc.d/conf_bashrc_set_prompt.sh"
+  link_file "$_sharedd/shared_conf_bash_profile.sh" "$HOME/.bash_profile"
+  link_file "$_sharedd/shared_conf_bash_bashrc.sh" "$HOME/.bashrc"
+  link_file "$_sharedd/shared_conf_bash_bashrc_prepend_path.sh" "$HOME/.bashrc.d/prepend_path.sh"
+  link_file "$_sharedd/shared_conf_bash_bashrc_set_prompt.sh" "$HOME/.bashrc.d/set_prompt.sh"
 
   # terminal emulator
-  link_file "$_sharedd/conf_alacritty.toml" "$HOME/.config/alacritty/alacritty.toml"
-  link_file "$_sharedd/conf_tmux.conf" "$HOME/.config/tmux/tmux.conf"
+  link_file "$_sharedd/shared_conf_alacritty.toml" "$HOME/.config/alacritty/alacritty.toml"
+  link_file "$_sharedd/shared_conf_tmux.conf" "$HOME/.config/tmux/tmux.conf"
 
   # coding tools
-  link_file "$_sharedd/conf_neovim_init.lua" "$HOME/.config/nvim/init.lua"
-  link_file "$_sharedd/script_code.sh" "$HOME/.local/bin/code"
-  link_file "$_sharedd/script_nvim_reloadable.sh" "$HOME/.local/bin/nvim-reloadable"
+  link_file "$_sharedd/shared_conf_neovim_init.lua" "$HOME/.config/nvim/init.lua"
+  link_file "$_sharedd/shared_script_code.sh" "$HOME/.local/bin/code"
+  link_file "$_sharedd/shared_script_neovim_reloadable.sh" "$HOME/.local/bin/nvim-reloadable"
 
   # WIP --------------------------------------------------------------------------------------------------
-  link_file "$_sharedd/conf_gitconfig" "$HOME/.gitconfig"
-  link_file "$_sharedd/conf_gitconfig.mercedes" "$HOME/.gitconfig.mercedes"
-  link_file "$_sharedd/conf_ssh.conf" "$HOME/.ssh/config"
+  link_file "$_sharedd/shared_conf_git_gitconfig.ini" "$HOME/.gitconfig"
+  link_file "$_sharedd/shared_conf_git_gitconfig_mercedes.ini" "$HOME/.gitconfig.mercedes"
+  link_file "$_sharedd/shared_conf_ssh_config.conf" "$HOME/.ssh/config"
   # WIP --------------------------------------------------------------------------------------------------
 
   # forces karabiner configuration from dotfiles
   mkdir -p "$HOME/.config/karabiner"
-  install -m 644 "$_hostd/conf_karabiner.json" "$HOME/.config/karabiner/karabiner.json"
+  install -m 644 "$_hostd/bra-m0234_conf_karabiner.json" "$HOME/.config/karabiner/karabiner.json"
 
   # forces rectangle configuration from dotfiles, if it has changed
-  if ! cmp -s "$_hostd/conf_rectangle.json" "$HOME/.local/state/rectangle/applied.json"; then
+  if ! cmp -s "$_hostd/bra-m0234_conf_rectangle.json" "$HOME/.local/state/rectangle/applied.json"; then
     osascript -e 'if application "Rectangle" is running then tell application "Rectangle" to quit'
-    jq '(.defaults | map_values(.[])) + .shortcuts' "$_hostd/conf_rectangle.json" |
+    jq '(.defaults | map_values(.[])) + .shortcuts' "$_hostd/bra-m0234_conf_rectangle.json" |
       plutil -convert xml1 -o - - | defaults import com.knollsoft.Rectangle -
     open -a Rectangle
     mkdir -p "$HOME/.local/state/rectangle"
-    cp "$_hostd/conf_rectangle.json" "$HOME/.local/state/rectangle/applied.json"
+    cp "$_hostd/bra-m0234_conf_rectangle.json" "$HOME/.local/state/rectangle/applied.json"
   fi
 
   # forces alttab configuration from dotfiles
   osascript -e 'if application "AltTab" is running then tell application "AltTab" to quit'
-  defaults import com.lwouis.alt-tab-macos "$_hostd/conf_alttab.plist"
+  defaults import com.lwouis.alt-tab-macos "$_hostd/bra-m0234_conf_alttab.plist"
   open -a AltTab
 
   # enables touch id for sudo

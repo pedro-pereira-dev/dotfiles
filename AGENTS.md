@@ -2,4 +2,8 @@
 - when implementing, prefer the least amount of changes to achieve the requested prompt
 - always use flat configurations: write nested attributes as dotted keys (e.g. `a.b.c = 1;`) instead of nested `{ ... }` blocks, and avoid nested objects, lowercase kebab-case naming, alphabetized attributes and properties, and minimal or no comments at all
 - use snake_case for filenames and directory names, but preserve hostnames such as `bra-m0234` verbatim in host-specific names
+- name repository infrastructure files `dots_<cmd|lib>_<name>.sh` (e.g. `scripts/dots_cmd_sync.sh`, `scripts/dots_lib_link.sh`), except the `dots` entrypoint
+- name target system files `<scope>_<conf|script>_<tool>[_<detail>].<ext>` where scope is `shared` for files used by multiple hosts (in `hosts/shared.d/`) or the hostname for host-specific files (in `hosts/<hostname>.d/`)
+- use full tool names in filenames (e.g. `neovim` instead of `nvim`) and always give files the extension of their real format (e.g. `.rb` for Brewfile, `.ini` for gitconfig, `.conf` for plain config files), except files whose name is required by a tool (e.g. `.shellcheckrc`, `LICENSE`)
+- keep host definitions as `hosts/<hostname>.sh`
 - every change performed on the project should leave the project building and running successfully

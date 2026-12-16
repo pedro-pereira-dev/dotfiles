@@ -21,29 +21,29 @@ dots_sync() {
   local _sharedd=$DOTFILES_WORKSPACE/hosts/shared.d
 
   # system configuration
-  link_file --root "$_hostd/conf_portage_package_declare" "/etc/portage/package.declare"
-  link_file --root "$_sharedd/conf_portage_overlays.conf" "/etc/portage/repos.conf/overlays.conf"
-  link_file --root "$_sharedd/conf_portage_package_mask" "/etc/portage/package.mask"
+  link_file --root "$_hostd/gldell_conf_portage_package_declare.conf" "/etc/portage/package.declare"
+  link_file --root "$_sharedd/shared_conf_portage_overlays.conf" "/etc/portage/repos.conf/overlays.conf"
+  link_file --root "$_sharedd/shared_conf_portage_package_mask.conf" "/etc/portage/package.mask"
 
   # system updates
-  link_file "$_sharedd/script_maintain_portage.sh" "$HOME/.local/bin/maintain-portage"
-  link_file "$_sharedd/script_update.sh" "$HOME/.local/bin/update"
+  link_file "$_sharedd/shared_script_maintain_portage.sh" "$HOME/.local/bin/maintain-portage"
+  link_file "$_sharedd/shared_script_update.sh" "$HOME/.local/bin/update"
   "$HOME/.local/bin/update" --force
 
   # bash
-  link_file "$_sharedd/conf_bash_profile.sh" "$HOME/.bash_profile"
-  link_file "$_sharedd/conf_bashrc.sh" "$HOME/.bashrc"
-  link_file "$_sharedd/conf_bashrc_prepend_path.sh" "$HOME/.bashrc.d/conf_bashrc_prepend_path.sh"
-  link_file "$_sharedd/conf_bashrc_set_prompt.sh" "$HOME/.bashrc.d/conf_bashrc_set_prompt.sh"
+  link_file "$_sharedd/shared_conf_bash_profile.sh" "$HOME/.bash_profile"
+  link_file "$_sharedd/shared_conf_bash_bashrc.sh" "$HOME/.bashrc"
+  link_file "$_sharedd/shared_conf_bash_bashrc_prepend_path.sh" "$HOME/.bashrc.d/prepend_path.sh"
+  link_file "$_sharedd/shared_conf_bash_bashrc_set_prompt.sh" "$HOME/.bashrc.d/set_prompt.sh"
 
   # terminal emulator
-  link_file "$_sharedd/conf_alacritty.toml" "$HOME/.config/alacritty/alacritty.toml"
-  link_file "$_sharedd/conf_tmux.conf" "$HOME/.config/tmux/tmux.conf"
+  link_file "$_sharedd/shared_conf_alacritty.toml" "$HOME/.config/alacritty/alacritty.toml"
+  link_file "$_sharedd/shared_conf_tmux.conf" "$HOME/.config/tmux/tmux.conf"
 
   # coding tools
-  link_file "$_sharedd/conf_neovim_init.lua" "$HOME/.config/nvim/init.lua"
-  link_file "$_sharedd/script_code.sh" "$HOME/.local/bin/code"
-  link_file "$_sharedd/script_nvim_reloadable.sh" "$HOME/.local/bin/nvim-reloadable"
+  link_file "$_sharedd/shared_conf_neovim_init.lua" "$HOME/.config/nvim/init.lua"
+  link_file "$_sharedd/shared_script_code.sh" "$HOME/.local/bin/code"
+  link_file "$_sharedd/shared_script_neovim_reloadable.sh" "$HOME/.local/bin/nvim-reloadable"
 
   echo "done"
 }
