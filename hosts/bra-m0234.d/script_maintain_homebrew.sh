@@ -51,6 +51,7 @@ export HOMEBREW_NO_ENV_HINTS=1
 brew update || true
 [[ -z $(_preview_install 2>&1) && -z $(_preview_remove 2>&1) ]] && exit
 ((_check)) && exit 1
+"$HOME/.local/bin/sudo" -v
 
 _step 'Install' 'homebrew packages' install
 _step 'Remove' 'homebrew packages' remove

@@ -32,6 +32,9 @@ dots_sync() {
   # system packages
   link_file "$_hostd/conf_brewfile" "$HOME/.Brewfile"
 
+  # custom sudo wrapper to overcome self-service menu
+  link_file "$_hostd/script_mbio_sudo_wrapper.sh" "$HOME/.local/bin/sudo"
+
   # system updates
   link_file "$_hostd/script_maintain_homebrew.sh" "$HOME/.local/bin/maintain-homebrew"
   link_file "$_hostd/script_maintain_macos.sh" "$HOME/.local/bin/maintain-macos"
@@ -71,7 +74,6 @@ dots_sync() {
   # WIP --------------------------------------------------------------------------------------------------
   link_file "$_sharedd/conf_gitconfig" "$HOME/.gitconfig"
   link_file "$_sharedd/conf_gitconfig.mercedes" "$HOME/.gitconfig.mercedes"
-  link_file "$_hostd/script_mbio_sudo_wrapper.sh" "$HOME/.local/bin/sudo"
   link_file "$_sharedd/conf_ssh.conf" "$HOME/.ssh/config"
   # WIP --------------------------------------------------------------------------------------------------
 
