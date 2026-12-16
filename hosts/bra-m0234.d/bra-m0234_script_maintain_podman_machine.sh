@@ -15,7 +15,7 @@ podman machine inspect --format '{{.State}}' | grep -qx running || podman machin
 _is_in_sync() { [[ $_updates == *'No updates available'* ]]; }
 _updates=$(podman machine ssh 'sudo rpm-ostree upgrade --check' 2>&1 || true)
 
-_apply_upgrade() { podman machine ssh 'sudo rpm-ostree upgrade' && podman machine restart >/dev/null; }
+_apply_upgrade() { podman machine ssh 'sudo rpm-ostree upgrade' && podman machine restart; }
 
 _preview_upgrade() { printf '%s\n' "$_updates"; }
 

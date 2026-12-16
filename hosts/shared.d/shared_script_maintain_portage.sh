@@ -34,11 +34,11 @@ fi
 
 if ((_check)); then
   ((${#_install[@]} == 0 && ${#_remove[@]} == 0)) || exit 1
-  _run_as_root emerge -DNpuq --backtrack=30 --with-bdeps=y @world 2>/dev/null | grep -q '^\[' && exit 1
+  _run_as_root emerge -DNpuq @world 2>/dev/null | grep -q '^\[' && exit 1
   exit 0
 fi
 
-_run_as_root emerge "$_ask" -DNuv --backtrack=30 --with-bdeps=y @world "${_install[@]}" || true
+_run_as_root emerge "$_ask" -DNuv @world "${_install[@]}" || true
 ((${#_remove[@]} == 0)) || _run_as_root emerge "$_ask" --deselect "${_remove[@]}" || true
 _run_as_root emerge "$_ask" -cv || true
 
