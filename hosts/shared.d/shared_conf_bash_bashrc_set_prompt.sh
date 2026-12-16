@@ -20,16 +20,16 @@ _set_prompt() {
     arrow="${red}➜${reset}"
   fi
 
-  local duration=""
+  local duration=''
   if [[ $elapsed -gt 2 ]]; then
     duration=" ${yellow}(${elapsed}s)${reset}"
   fi
 
   # Git branch & dirty status (only runs if inside a git work tree)
-  local git_info=""
+  local git_info=''
   local branch
   if branch=$(git symbolic-ref --short HEAD 2>/dev/null || git rev-parse --short HEAD 2>/dev/null); then
-    local dirty=""
+    local dirty=''
     # --porcelain is fast; add --ignore-submodules=dirty if working in huge repos
     if [[ -n $(git status --porcelain --ignore-submodules=dirty 2>/dev/null) ]]; then
       dirty=" ${yellow}✗${reset}"

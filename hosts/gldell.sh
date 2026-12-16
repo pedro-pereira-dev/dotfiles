@@ -20,10 +20,14 @@ dots_sync() {
   local _hostd=$DOTFILES_WORKSPACE/hosts/gldell.d
   local _sharedd=$DOTFILES_WORKSPACE/hosts/shared.d
 
-  # system configuration
-  link_file --root "$_hostd/gldell_conf_portage_package_declare.conf" "/etc/portage/package.declare"
-  link_file --root "$_sharedd/shared_conf_portage_overlays.conf" "/etc/portage/repos.conf/overlays.conf"
-  link_file --root "$_sharedd/shared_conf_portage_package_mask.conf" "/etc/portage/package.mask"
+  # portage configuration
+  link_file --root "$_hostd/gldell_conf_portage_package_declare.conf" '/etc/portage/package.declare'
+  link_file --root "$_hostd/gldell_conf_portage_package_keywords.conf" '/etc/portage/package.accept_keywords'
+  link_file --root "$_hostd/gldell_conf_portage_package_license.conf" '/etc/portage/package.license'
+  link_file --root "$_hostd/gldell_conf_portage_package_unmask.conf" '/etc/portage/package.unmask'
+  link_file --root "$_hostd/gldell_conf_portage_package_use.conf" '/etc/portage/package.use'
+  link_file --root "$_sharedd/shared_conf_portage_overlays.conf" '/etc/portage/repos.conf/overlays.conf'
+  link_file --root "$_sharedd/shared_conf_portage_package_mask.conf" '/etc/portage/package.mask'
 
   # system updates
   link_file "$_sharedd/shared_script_maintain_portage.sh" "$HOME/.local/bin/maintain-portage"
@@ -44,6 +48,4 @@ dots_sync() {
   link_file "$_sharedd/shared_conf_neovim_init.lua" "$HOME/.config/nvim/init.lua"
   link_file "$_sharedd/shared_script_code.sh" "$HOME/.local/bin/code"
   link_file "$_sharedd/shared_script_neovim_reloadable.sh" "$HOME/.local/bin/nvim-reloadable"
-
-  echo "done"
 }

@@ -26,7 +26,7 @@ brew "fzf"     # scripted fuzzy finding
 brew "git"     # version control
 brew "lazygit" # version control
 brew "neovim"  # text editor
-brew "ripgrep" # search finder
+brew "ripgrep" # quick search
 brew "tmux"    # terminal multiplexer
 
 # languages

@@ -15,4 +15,4 @@ _prepend_path \
   /opt/homebrew/opt/gnu-tar/libexec/gnubin \
   /opt/homebrew/opt/grep/libexec/gnubin
 # sets bash prompt
-PROMPT_COMMAND="_set_prompt"
+PROMPT_COMMAND='_set_prompt'

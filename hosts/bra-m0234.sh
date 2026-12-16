@@ -14,7 +14,7 @@ dots_setup() {
       bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
   fi
   # sets homebrew in PATH
-  if [[ ":$PATH:" != *":/opt/homebrew/bin:"* ]]; then
+  if [[ ":$PATH:" != *':/opt/homebrew/bin:'* ]]; then
     export PATH="/opt/homebrew/bin:/opt/homebrew/sbin:$PATH"
   fi
   # installs git
@@ -104,10 +104,10 @@ dots_sync() {
 
   # replaces pinned dock apps in one write
   local -a _apps=(
-    "/Applications/Alacritty.app"
-    "/Applications/Google Chrome.app"
-    "/Applications/Microsoft Teams.app"
-    "/Applications/Microsoft Outlook.app"
+    '/Applications/Alacritty.app'
+    '/Applications/Google Chrome.app'
+    '/Applications/Microsoft Teams.app'
+    '/Applications/Microsoft Outlook.app'
   )
   local -a _tiles=(-array)
   local _app
@@ -119,12 +119,12 @@ dots_sync() {
 
   # syncs 'open at login' with the installed apps in this list
   local -a _login_items=(
-    "/Applications/Alacritty.app"
-    "/Applications/Google Chrome.app"
-    "/Applications/Microsoft Outlook.app"
-    "/Applications/Microsoft Teams.app"
-    "/Applications/Rectangle.app"
-    "/Applications/Stay.app"
+    '/Applications/Alacritty.app'
+    '/Applications/Google Chrome.app'
+    '/Applications/Microsoft Outlook.app'
+    '/Applications/Microsoft Teams.app'
+    '/Applications/Rectangle.app'
+    '/Applications/Stay.app'
   )
   osascript - "${_login_items[@]}" <<'APPLESCRIPT'
 on run appPaths
