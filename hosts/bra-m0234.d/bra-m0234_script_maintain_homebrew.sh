@@ -5,9 +5,11 @@ _check=0 _force=0
 for _arg; do
   case $_arg in
   --check) _check=1 ;;
-  -f | --force) _force=1 && export HOMEBREW_NO_ASK=1 ;;
+  -f | --force) _force=1 ;;
   esac
 done
+
+_is_in_sync() { [[ -z $(_preview_install 2>&1) && -z $(_preview_remove 2>&1) ]]; }
 
 _apply_clean() { { brew autoremove || true; } && brew cleanup --prune=all -s; }
 _apply_install() { brew bundle install --global --upgrade --verbose && brew upgrade --yes; }
@@ -47,9 +49,10 @@ _prepend_path() { if [[ -d $1 && ":$PATH:" != *":$1:"* ]]; then export PATH="$1:
 _prepend_path /opt/homebrew/bin
 _prepend_path /opt/homebrew/sbin
 export HOMEBREW_NO_ENV_HINTS=1
+((_force)) && export HOMEBREW_NO_ASK=1
 
 brew update || true
-[[ -z $(_preview_install 2>&1) && -z $(_preview_remove 2>&1) ]] && exit
+_is_in_sync && exit
 ((_check)) && exit 1
 "$HOME/.local/bin/sudo" -v
 
