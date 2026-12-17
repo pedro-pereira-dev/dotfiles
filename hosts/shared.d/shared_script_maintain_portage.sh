@@ -38,7 +38,7 @@ if ((_check)); then
   exit 0
 fi
 
-_run_as_root emerge "$_ask" -DNuv @world "${_install[@]}" || true
+_run_as_root emerge "$_ask" -DNuv @world "${_install[@]}" || { _rc=$?; ((_rc == 130)) || exit "$_rc"; }
 ((${#_remove[@]} == 0)) || _run_as_root emerge "$_ask" --deselect "${_remove[@]}" || true
 _run_as_root emerge "$_ask" -cv || true
 
