@@ -3,7 +3,7 @@
   <keyboard>
     <default />
     <keybind key="W-Return"><action name="Execute" command="alacritty" /></keybind>
-    <keybind key="W-o"><action name="Execute" command="fuzzel" /></keybind>
+    <keybind key="W-o"><action name="Execute" command="tofi-drun --drun-launch=true" /></keybind>
     <keybind key="W-p"><action name="ShowMenu" menu="settings-menu" /></keybind>
   </keyboard>
 </labwc_config>
