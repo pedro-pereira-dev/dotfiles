@@ -40,6 +40,12 @@ dots_sync() {
   link_file "$_sharedd/shared_conf_bash_bashrc_prepend_path.sh" "$HOME/.bashrc.d/prepend_path.sh"
   link_file "$_sharedd/shared_conf_bash_bashrc_set_prompt.sh" "$HOME/.bashrc.d/set_prompt.sh"
 
+  # services configuration
+  link_file --root "$_sharedd/shared_conf_ssh_sshd.conf" '/etc/ssh/sshd_config.d/shared_conf_ssh_sshd.conf'
+  run_as_root systemctl enable --now sshd.service
+  run_as_root systemctl restart sshd.service
+  run_as_root systemctl status sshd.service
+
   # terminal emulator
   link_file "$_sharedd/shared_conf_alacritty.toml" "$HOME/.config/alacritty/alacritty.toml"
   link_file "$_sharedd/shared_conf_tmux.conf" "$HOME/.config/tmux/tmux.conf"

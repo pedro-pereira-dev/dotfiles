@@ -21,9 +21,11 @@ brew "openssl"         # updated system certificates
 brew "pam-reattach"    # sudo touch id
 
 # basics
+brew "btop"    # system monitor
 brew "curl"    # file fetcher
 brew "fzf"     # scripted fuzzy finding
 brew "git"     # version control
+brew "htop"    # system monitor
 brew "lazygit" # version control
 brew "neovim"  # text editor
 brew "ripgrep" # quick search
