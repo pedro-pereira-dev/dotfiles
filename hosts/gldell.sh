@@ -20,7 +20,7 @@ dots_sync() {
   local _hostd=$DOTFILES_WORKSPACE/hosts/gldell.d
   local _sharedd=$DOTFILES_WORKSPACE/hosts/shared.d
 
-  # portage configuration
+  # portage
   link_file --root "$_hostd/gldell_conf_portage_package_declare.conf" '/etc/portage/package.declare'
   link_file --root "$_hostd/gldell_conf_portage_package_keywords.conf" '/etc/portage/package.accept_keywords'
   link_file --root "$_hostd/gldell_conf_portage_package_license.conf" '/etc/portage/package.license'
@@ -40,11 +40,25 @@ dots_sync() {
   link_file "$_sharedd/shared_conf_bash_bashrc_prepend_path.sh" "$HOME/.bashrc.d/prepend_path.sh"
   link_file "$_sharedd/shared_conf_bash_bashrc_set_prompt.sh" "$HOME/.bashrc.d/set_prompt.sh"
 
-  # services configuration
+  # network
+  link_file --root "$_hostd/gldell_conf_systemd_networkd.conf" '/etc/systemd/network/gldell_conf_systemd_networkd.network'
+  run_as_root systemctl disable --now wpa_supplicant.service 2>/dev/null || true
+  run_as_root systemctl enable --now iwd.service
+  run_as_root networkctl reload
+
+  # services
   link_file --root "$_sharedd/shared_conf_ssh_sshd.conf" '/etc/ssh/sshd_config.d/shared_conf_ssh_sshd.conf'
   run_as_root systemctl enable --now sshd.service
   run_as_root systemctl restart sshd.service
   run_as_root systemctl status sshd.service
+
+  # # login manager
+  # run_as_root systemctl disable getty@tty2.service
+  # run_as_root systemctl enable ly@tty2.service
+
+  # window manager
+  link_file "$_hostd/gldell_conf_labwc_menu.xml" "$HOME/.config/labwc/menu.xml"
+  link_file "$_hostd/gldell_conf_labwc_rc.xml" "$HOME/.config/labwc/rc.xml"
 
   # terminal emulator
   link_file "$_sharedd/shared_conf_alacritty.toml" "$HOME/.config/alacritty/alacritty.toml"

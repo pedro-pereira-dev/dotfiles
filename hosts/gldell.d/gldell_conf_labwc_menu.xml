@@ -1,0 +1,6 @@
+<?xml version="1.0"?>
+<openbox_menu>
+  <menu id="settings-menu" label="Settings">
+    <item label="Wi-Fi"><action name="Execute" command="iwmenu -l fuzzel" /></item>
+  </menu>
+</openbox_menu>
