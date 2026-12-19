@@ -40,7 +40,7 @@ dots_sync() {
   link_file "$_hostd/bra-m0234_script_maintain_macos.sh" "$HOME/.local/bin/maintain-macos"
   link_file "$_hostd/bra-m0234_script_maintain_podman_machine.sh" "$HOME/.local/bin/maintain-podman-machine"
   link_file "$_sharedd/shared_script_update.sh" "$HOME/.local/bin/update"
-  "$HOME/.local/bin/update" --force
+  [[ " $* " == *' --skip '* ]] || "$HOME/.local/bin/update" --force
 
   # sets homebrew bash as the user shell
   if brew list --versions bash >/dev/null 2>&1; then

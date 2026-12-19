@@ -29,42 +29,40 @@ dots_sync() {
   link_file --root "$_sharedd/shared_conf_portage_overlays.conf" '/etc/portage/repos.conf/overlays.conf'
   link_file --root "$_sharedd/shared_conf_portage_package_mask.conf" '/etc/portage/package.mask'
 
-  # system updates
+  # requirements
   link_file "$_sharedd/shared_script_maintain_portage.sh" "$HOME/.local/bin/maintain-portage"
   link_file "$_sharedd/shared_script_update.sh" "$HOME/.local/bin/update"
-  "$HOME/.local/bin/update" --force
+  [[ " $* " == *' --skip '* ]] || "$HOME/.local/bin/update" --force
+
+  # network
+  run_as_root install -Dm644 "$_hostd/gldell_conf_systemd_networkd.conf" '/etc/systemd/network/gldell_conf_systemd_networkd.network'
+  run_as_root systemctl restart iwd.service
+  run_as_root networkctl reload
 
   # bash
-  link_file "$_sharedd/shared_conf_bash_profile.sh" "$HOME/.bash_profile"
   link_file "$_sharedd/shared_conf_bash_bashrc.sh" "$HOME/.bashrc"
   link_file "$_sharedd/shared_conf_bash_bashrc_prepend_path.sh" "$HOME/.bashrc.d/prepend_path.sh"
   link_file "$_sharedd/shared_conf_bash_bashrc_set_prompt.sh" "$HOME/.bashrc.d/set_prompt.sh"
-
-  # network
-  link_file --root "$_hostd/gldell_conf_systemd_networkd.conf" '/etc/systemd/network/gldell_conf_systemd_networkd.network'
-  run_as_root systemctl disable --now wpa_supplicant.service 2>/dev/null || true
-  run_as_root systemctl enable --now iwd.service
-  run_as_root networkctl reload
+  link_file "$_sharedd/shared_conf_bash_profile.sh" "$HOME/.bash_profile"
 
   # services
   link_file --root "$_sharedd/shared_conf_ssh_sshd.conf" '/etc/ssh/sshd_config.d/shared_conf_ssh_sshd.conf'
   run_as_root systemctl enable --now sshd.service
   run_as_root systemctl restart sshd.service
-  run_as_root systemctl status sshd.service
 
-  # # login manager
-  # run_as_root systemctl disable getty@tty2.service
-  # run_as_root systemctl enable ly@tty2.service
-
-  # window manager
+  # graphical
+  link_file "$_hostd/gldell_conf_labwc_environment.conf" "$HOME/.config/labwc/environment"
   link_file "$_hostd/gldell_conf_labwc_menu.xml" "$HOME/.config/labwc/menu.xml"
   link_file "$_hostd/gldell_conf_labwc_rc.xml" "$HOME/.config/labwc/rc.xml"
-
-  # terminal emulator
+  link_file "$_hostd/gldell_script_tofi_system_menu.sh" "$HOME/.local/bin/system-menu"
   link_file "$_sharedd/shared_conf_alacritty.toml" "$HOME/.config/alacritty/alacritty.toml"
+
+  # tools
+  link_file "$_sharedd/shared_conf_git_gitconfig.ini" "$HOME/.gitconfig"
+  link_file "$_sharedd/shared_conf_ssh_config.conf" "$HOME/.ssh/config"
   link_file "$_sharedd/shared_conf_tmux.conf" "$HOME/.config/tmux/tmux.conf"
 
-  # coding tools
+  # coding
   link_file "$_sharedd/shared_conf_neovim_init.lua" "$HOME/.config/nvim/init.lua"
   link_file "$_sharedd/shared_script_code.sh" "$HOME/.local/bin/code"
   link_file "$_sharedd/shared_script_neovim_reloadable.sh" "$HOME/.local/bin/nvim-reloadable"

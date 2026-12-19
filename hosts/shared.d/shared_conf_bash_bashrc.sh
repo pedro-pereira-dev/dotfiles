@@ -16,3 +16,13 @@ _prepend_path \
   /opt/homebrew/opt/grep/libexec/gnubin
 # sets bash prompt
 PROMPT_COMMAND='_set_prompt'
+
+# opencode
+export PATH=/home/chuck/.opencode/bin:$PATH
+
+# fnm
+FNM_PATH="/home/chuck/.local/share/fnm"
+if [ -d "$FNM_PATH" ]; then
+  export PATH="$FNM_PATH:$PATH"
+  eval "$(fnm env --shell bash)"
+fi
