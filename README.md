@@ -30,3 +30,13 @@ From a live environment, as root:
 ```bash
 curl -fsSL https://raw.githubusercontent.com/pedro-pereira-dev/dotfiles/main/dots | bash -s -- bootstrap --password secret
 ```
+
+## Snippets
+
+```bash
+# netboot fallback
+apt install -y curl
+mkdir -p /boot/efi/EFI/netboot
+curl -Lfs https://boot.netboot.xyz/ipxe/netboot.xyz-arm64.efi -o /boot/efi/EFI/netboot/netboot.xyz-arm64.efi
+systemctl reboot --firmware-setup
+```

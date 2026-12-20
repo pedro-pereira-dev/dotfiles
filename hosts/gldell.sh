@@ -2,9 +2,10 @@
 
 _DISK=/dev/nvme0n1
 _USER=chuck
+_DESKTOP=true
 
 _BOOT_SIZE=+1G
-_SWAP_SIZE=+16G
+_SWAP_SIZE=+4G
 _ROOT_SIZE=''
 
 dots_setup() {

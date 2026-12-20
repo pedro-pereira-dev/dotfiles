@@ -10,6 +10,7 @@ for _arg; do
 done
 
 podman machine list --format '{{.Name}}' | grep -q . || podman machine init --cpus 4 --disk-size 32 --memory 8192
+podman system connection default podman-machine-default
 podman machine inspect --format '{{.State}}' | grep -qx running || podman machine start || true
 
 _is_in_sync() { [[ $_updates == *'No updates available'* ]]; }

@@ -37,8 +37,7 @@ dots_bootstrap() {
       \
       --keymap pt-latin9 \
       --timezone Europe/Lisbon \
-      \
-      --desktop
+      $([[ ${_DESKTOP:-} == true ]] && printf -- --desktop)
 
   chroot /mnt /bin/bash <<EOF
 env-update && source /etc/profile
