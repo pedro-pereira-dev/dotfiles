@@ -40,3 +40,8 @@ mkdir -p /boot/efi/EFI/netboot
 curl -Lfs https://boot.netboot.xyz/ipxe/netboot.xyz-arm64.efi -o /boot/efi/EFI/netboot/netboot.xyz-arm64.efi
 systemctl reboot --firmware-setup
 ```
+
+```bash
+apk add bash curl util-linux e2fsprogs dosfstools tar xz coreutils grep sed gawk
+curl -fsSL https://raw.githubusercontent.com/pedro-pereira-dev/dotfiles/main/dots | bash -s -- bootstrap --password test --host gsoci
+```

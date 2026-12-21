@@ -39,19 +39,29 @@ dots_bootstrap() {
       --timezone Europe/Lisbon \
       $([[ ${_DESKTOP:-} == true ]] && printf -- --desktop)
 
+  rm -f /mnt/etc/resolv.conf
+  cp -L /etc/resolv.conf /mnt/etc/resolv.conf
+
   chroot /mnt /bin/bash <<EOF
 env-update && source /etc/profile
 emerge --ask=n -1n app-admin/sudo dev-vcs/git
 
 mkdir -p /etc/sudoers.d
-echo '%wheel ALL=(ALL:ALL) ALL' > /etc/sudoers.d/wheel
-chmod 0440 /etc/sudoers.d/wheel
+echo '%wheel ALL=(ALL:ALL) ALL' > /etc/sudoers.d/00_wheel
+chmod 0440 /etc/sudoers.d/00_wheel
 
 useradd -G wheel -ms /bin/bash $_USER
 echo '$_USER:$_password' | chpasswd
 
+echo '$_USER ALL=(ALL:ALL) NOPASSWD: ALL' > /etc/sudoers.d/bootstrap
+chmod 0440 /etc/sudoers.d/bootstrap
+
 curl -fsSL ${DOTFILES_URL/github.com/raw.githubusercontent.com}/$DOTFILES_BRANCH/dots |
   DOTFILES_BRANCH=$DOTFILES_BRANCH DOTFILES_URL=$DOTFILES_URL DOTS_FETCHED= \
   bash -s -- install --host $_host
+
+rm -f /etc/sudoers.d/bootstrap
 EOF
+
+  ln -sf /run/systemd/resolve/stub-resolv.conf /mnt/etc/resolv.conf
 }
