@@ -54,6 +54,7 @@ cask "font-maple-mono-nf"
 cask "alt-tab"                                 # alt-tab functionality in macos
 cask "google-chrome"                           # browser
 cask "karabiner-elements"                      # keyboard overrides
+cask "microsoft-auto-update"                   # microsoft products updates provider
 cask "microsoft-outlook"                       # work outolook
 cask "microsoft-teams"                         # work teams
 cask "open-tap/casks/alacritty", trusted: true # terminal emulator

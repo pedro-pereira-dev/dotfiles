@@ -3,8 +3,7 @@
   <keyboard>
     <default />
     <keybind key="W-Return"><action name="Execute" command="alacritty" /></keybind>
-    <keybind key="W-r"><action name="Execute" command="tofi-drun --drun-launch=true" /></keybind>
-    <keybind key="W-Escape"><action name="Execute" command="~/.local/bin/system-menu" /></keybind>
+    <keybind key="Super_L" onRelease="yes"><action name="Execute" command="~/.local/bin/system-menu" /></keybind>
     <keybind key="W-q"><action name="Close" /></keybind>
     <keybind key="W-Up"><action name="ToggleMaximize" /></keybind>
   </keyboard>
