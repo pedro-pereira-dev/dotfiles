@@ -34,6 +34,10 @@ dots_sync() {
   link_file "$_sharedd/shared_script_update.sh" "$HOME/.local/bin/update"
   [[ " $* " == *' --skip '* ]] || "$HOME/.local/bin/update" --force
 
+  # boot
+  run_as_root mkdir -p /boot/efi/EFI/netboot
+  run_as_root curl -Lfs https://boot.netboot.xyz/ipxe/netboot.xyz-arm64.efi -o /boot/efi/EFI/netboot/netboot.xyz-arm64.efi
+
   # bash
   link_file "$_sharedd/shared_conf_bash_bashrc.sh" "$HOME/.bashrc"
   link_file "$_sharedd/shared_conf_bash_bashrc_prepend_path.sh" "$HOME/.bashrc.d/prepend_path.sh"

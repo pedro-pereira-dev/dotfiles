@@ -35,6 +35,10 @@ dots_sync() {
   link_file "$_sharedd/shared_script_update.sh" "$HOME/.local/bin/update"
   [[ " $* " == *' --skip '* ]] || "$HOME/.local/bin/update" --force
 
+  # boot
+  run_as_root mkdir -p /boot/efi/EFI/netboot
+  run_as_root curl -Lfs https://boot.netboot.xyz/ipxe/netboot.xyz.efi -o /boot/efi/EFI/netboot/netboot.xyz.efi
+
   # network
   run_as_root install -Dm644 "$_hostd/gldell_conf_systemd_networkd.conf" '/etc/systemd/network/gldell_conf_systemd_networkd.network'
   run_as_root systemctl restart iwd.service
