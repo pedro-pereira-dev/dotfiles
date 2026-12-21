@@ -47,6 +47,7 @@ dots_sync() {
 
   # tools
   link_file "$_sharedd/shared_conf_git_gitconfig.ini" "$HOME/.gitconfig"
+  link_file "$_sharedd/shared_conf_ssh_authorized_keys.conf" "$HOME/.ssh/authorized_keys"
   link_file "$_sharedd/shared_conf_ssh_config.conf" "$HOME/.ssh/config"
   link_file "$_sharedd/shared_conf_tmux.conf" "$HOME/.config/tmux/tmux.conf"
 

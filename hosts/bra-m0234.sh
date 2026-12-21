@@ -74,6 +74,7 @@ dots_sync() {
   # WIP --------------------------------------------------------------------------------------------------
   link_file "$_sharedd/shared_conf_git_gitconfig.ini" "$HOME/.gitconfig"
   link_file "$_sharedd/shared_conf_git_gitconfig_mercedes.ini" "$HOME/.gitconfig.mercedes"
+  link_file "$_sharedd/shared_conf_ssh_authorized_keys.conf" "$HOME/.ssh/authorized_keys"
   link_file "$_sharedd/shared_conf_ssh_config.conf" "$HOME/.ssh/config"
   # WIP --------------------------------------------------------------------------------------------------
 
