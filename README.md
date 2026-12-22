@@ -33,13 +33,26 @@ curl -fsSL https://raw.githubusercontent.com/pedro-pereira-dev/dotfiles/main/dot
 
 ## Snippets
 
+Netboot efi setup:
+
 ```bash
-# netboot fallback
 apt install -y curl
-mkdir -p /boot/efi/EFI/netboot
-curl -Lfs https://boot.netboot.xyz/ipxe/netboot.xyz-arm64.efi -o /boot/efi/EFI/netboot/netboot.xyz-arm64.efi
+mkdir -p /boot/efi/netboot
+curl -Lfs https://boot.netboot.xyz/ipxe/netboot.xyz-arm64.efi -o /boot/efi/netboot/netboot.xyz-arm64.efi
 systemctl reboot --firmware-setup
 ```
+
+Netboot alpine live ISO setup:
+
+```bash
+setup-sshd -c openssh
+echo "PermitRootLogin yes" >> /etc/ssh/sshd_config
+rc-service sshd restart
+
+passwd
+```
+
+Alpine live ISO dots bootstrap execution example:
 
 ```bash
 apk add bash curl util-linux e2fsprogs dosfstools tar xz coreutils grep sed gawk
