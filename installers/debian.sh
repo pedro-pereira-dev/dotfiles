@@ -51,7 +51,7 @@ if [ -z "$_swap_dev" ]; then _swap_dev=$(ask_until 'Swap device' is_device); fi
 if [ -z "$_root_dev" ]; then _root_dev=$(ask_until 'Root device' is_device); fi
 if [ -z "$_hostname" ]; then _hostname=$(ask_until Hostname is_hostname); fi
 if [ -z "$_password" ]; then _password=$(ask_password); fi
-if [ -z "$_keymap" ]; then _keymap=$(ask_default Keymap pt-latin9); fi
+if [ -z "$_keymap" ]; then _keymap=$(ask_default Keymap pt); fi
 if [ -z "$_timezone" ]; then _timezone=$(ask_default Timezone Europe/Lisbon); fi
 
 echo ''
@@ -102,7 +102,7 @@ echo 'LANG=en_US.UTF-8' >/mnt/etc/locale.conf
 echo 'en_US.UTF-8 UTF-8' >/mnt/etc/locale.gen
 chroot /mnt locale-gen
 echo "$_hostname" >/mnt/etc/hostname
-echo "KEYMAP=$_keymap" >/mnt/etc/vconsole.conf
+printf 'XKBLAYOUT="%s"\n' "$_keymap" >/mnt/etc/default/keyboard
 ln -sf "/usr/share/zoneinfo/$_timezone" /mnt/etc/localtime
 
 printf '[Match]\nType=ether\n[Network]\nDHCP=yes\n' >/mnt/etc/systemd/network/20-ethernet.network

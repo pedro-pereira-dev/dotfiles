@@ -4,13 +4,10 @@
 _get_partition() { lsblk -nro NAME,TYPE "$1" | awk -v n="$2" '$2 == "part" && $1 ~ n"$" {print "/dev/"$1; exit}'; }
 
 dots_bootstrap() {
-  local _branch _host _installer _password
+  local _host _password
 
   _host=$(select_host "$@") || return 1
   _password=$(_get_parameter --password "$@") || { printf 'missing required argument --password\n' >&2 && return 1; }
-
-  _installer=$(_get_parameter --installer "$@") || _installer=https://raw.githubusercontent.com/pedro-pereira-dev/gentoo-installer
-  _branch=$(_get_parameter --branch "$@") || _branch=main
 
   source "$DOTS_ROOT/hosts/$_host.sh"
 
@@ -27,7 +24,7 @@ dots_bootstrap() {
     fdisk "$_DISK"
 
   printf '\n' |
-    bash <(curl -fsSL "$_installer/refs/heads/$_branch/install.sh") \
+    bash "$DOTS_ROOT/installers/debian.sh" \
       --hostname "$_host" \
       --password "$_password" \
       \
@@ -35,21 +32,17 @@ dots_bootstrap() {
       --swap "$(_get_partition "$_DISK" 2)" \
       --root "$(_get_partition "$_DISK" 3)" \
       \
-      --keymap pt-latin9 \
-      --timezone Europe/Lisbon \
-      $([[ ${_DESKTOP:-} == true ]] && printf -- --desktop)
-
-  rm -f /mnt/etc/resolv.conf
-  cp -L /etc/resolv.conf /mnt/etc/resolv.conf
+      --keymap pt \
+      --timezone Europe/Lisbon
 
   chroot /mnt /bin/bash <<EOF
-env-update && source /etc/profile
-emerge --ask=n -1n app-admin/sudo dev-vcs/git
+DEBIAN_FRONTEND=noninteractive apt install -y curl git sudo
 
 mkdir -p /etc/sudoers.d
 echo '%wheel ALL=(ALL:ALL) ALL' > /etc/sudoers.d/00_wheel
 chmod 0440 /etc/sudoers.d/00_wheel
 
+groupadd -f wheel
 useradd -G wheel -ms /bin/bash $_USER
 echo '$_USER:$_password' | chpasswd
 
