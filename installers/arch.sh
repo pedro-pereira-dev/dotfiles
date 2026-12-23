@@ -14,7 +14,7 @@ value_of() { case ${1:-} in -* | '') ;; *) printf '%s\n' "$1" ;; esac; }
 
 ask() { printf '%s: ' "$1" >&2 && read -r _answer && echo "$_answer"; }
 ask_default() { { _answer=$(ask "$1 [$2]") || true; } && echo "${_answer:-$2}"; }
-ask_until() { while true; do _answer=$(ask "$1") && "$2" "$_answer" && echo "$_answer" && return; done; }
+ask_until() { while true; do _answer=$(ask "$1") || return 1; "$2" "$_answer" && echo "$_answer" && return; done; }
 ask_password() {
   while true; do
     printf 'Password: ' >&2
@@ -42,7 +42,7 @@ while [ $# -gt 0 ]; do
   --keymap) _keymap=$_value ;;
   --timezone) _timezone=$_value ;;
   esac
-  shift
+  if [ -n "$_value" ]; then shift 2; else shift; fi
 done
 
 if [ -z "$_boot_dev" ]; then _boot_dev=$(ask_until 'Boot device' is_device); fi
@@ -60,7 +60,7 @@ echo " - Boot device: $_boot_dev"
 echo " - Swap device: $_swap_dev"
 echo " - Root device: $_root_dev"
 echo " - Hostname: $_hostname"
-echo " - Password: $_password"
+echo ' - Password: ********'
 echo " - Keymap: $_keymap"
 echo " - Timezone: $_timezone"
 echo ''
@@ -77,7 +77,6 @@ mkfs.fat -F 32 "$_boot_dev"
 mkswap "$_swap_dev"
 
 mount -m "$_root_dev" /mnt
-mount -m -o umask=0077 "$_boot_dev" /mnt/boot
 swapon "$_swap_dev"
 
 _aarch64_url=http://os.archlinuxarm.org/os/ArchLinuxARM-aarch64-latest.tar.gz
@@ -87,9 +86,10 @@ if is_aarch64; then _url=$_aarch64_url _image=Image _kernel=linux-aarch64; fi
 if is_amd64; then _url=$_amd64_url _image=vmlinuz-linux _kernel=linux; fi
 
 echo 'Downloading latest arch linux release...'
-curl -Lf# -o /mnt/archlinux.tar.zst "$_url"
-tar xpf /mnt/archlinux.tar.zst -C /mnt --strip-components=1 --numeric-owner
-rm -f /mnt/archlinux.tar.zst
+curl -Lf# -o /mnt/archlinux.tar "$_url"
+tar xpf /mnt/archlinux.tar -C /mnt --strip-components=1 --numeric-owner
+rm -f /mnt/archlinux.tar
+mount -m -o umask=0077 "$_boot_dev" /mnt/boot
 
 rm -f /mnt/etc/resolv.conf
 cp -L /etc/resolv.conf /mnt/etc
@@ -111,11 +111,13 @@ echo "$_hostname" >/mnt/etc/hostname
 chroot /mnt /bin/bash -c 'locale-gen'
 
 chroot /mnt /bin/bash -c 'bootctl install'
-printf 'linux /%s\ninitrd /initramfs-linux.img\n' "$_image" >/mnt/boot/loader/entries/arch.conf
+printf 'title Arch Linux\nlinux /%s\ninitrd /initramfs-linux.img\noptions root=UUID=%s rw\n' "$_image" "$(blkid -s UUID -o value "$_root_dev")" >/mnt/boot/loader/entries/arch.conf
 
 printf '[Match]\nType=ether\n[Network]\nDHCP=yes\n' >/mnt/etc/systemd/network/20-ethernet.network
 chroot /mnt /bin/bash -c 'systemctl enable systemd-networkd systemd-resolved'
 
 echo "root:$_password" | chroot /mnt /usr/sbin/chpasswd
 ln -sf /run/systemd/resolve/stub-resolv.conf /mnt/etc/resolv.conf
+umount -R /mnt
+swapoff "$_swap_dev"
 exit 0
