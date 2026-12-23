@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# keeps the podman machine created, running and its os upgraded
 set -euo pipefail
 
 _check=0 _force=0
@@ -9,31 +10,33 @@ for _arg; do
   esac
 done
 
-podman machine list --format '{{.Name}}' | grep -q . || podman machine init --cpus 4 --disk-size 32 --memory 8192
-podman system connection default podman-machine-default
-podman machine inspect --format '{{.State}}' | grep -qx running || podman machine start || true
+_confirm() {
+  local _answer
+  ((_force)) && return
+  printf '%s\n' "${@:2}"
+  read -rp "$1 Podman machine OS? [Y/n] " _answer
+  [[ -z $_answer || $_answer == [yY]* ]]
+}
 
 _is_in_sync() { [[ $_updates == *'No updates available'* ]]; }
+
+# creates and starts the machine, which --check reports as out of sync
+_state=$(podman machine inspect --format '{{.State}}' 2>/dev/null || true)
+if [[ $_state != running ]]; then
+  ((_check)) && exit 1
+  [[ -n $_state ]] || podman machine init --cpus 4 --disk-size 32 --memory 8192
+  podman machine start || true
+fi
+podman system connection default podman-machine-default
+
+# lists available os updates
 _updates=$(podman machine ssh 'sudo rpm-ostree upgrade --check' 2>&1 || true)
-
-_apply_upgrade() { podman machine ssh 'sudo rpm-ostree upgrade' && podman machine restart; }
-
-_preview_upgrade() { printf '%s\n' "$_updates"; }
-
-_step() {
-  local _action=$3 _subject=$2 _verb=$1
-  local _answer _preview
-  _preview=$("_preview_$_action" 2>&1)
-  [[ -n $_preview ]] || return 0
-  if ! ((_force)); then
-    printf '%s\n' "$_preview"
-    read -rp "$_verb $_subject? [Y/n] " _answer
-    [[ -z $_answer || $_answer == [yY]* ]] || return 0
-  fi
-  "_apply_$_action"
-}
 
 _is_in_sync && exit
 ((_check)) && exit 1
 
-_step 'Upgrade' 'Podman machine OS' upgrade
+# upgrades the os and restarts the machine
+if _confirm Upgrade "$_updates"; then
+  podman machine ssh 'sudo rpm-ostree upgrade'
+  podman machine restart
+fi

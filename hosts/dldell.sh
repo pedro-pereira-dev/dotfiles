@@ -20,10 +20,10 @@ dots_sync() {
   local _hostd=$DOTFILES_WORKSPACE/hosts/dldell.d
   local _sharedd=$DOTFILES_WORKSPACE/hosts/shared.d
 
-  # # requirements
-  # link_file "$_sharedd/shared_script_maintain_debian.sh" "$HOME/.local/bin/maintain-debian"
-  # link_file "$_sharedd/shared_script_update.sh" "$HOME/.local/bin/update"
-  # link_file --root "$_hostd/dldell_conf_apt_packages.conf" '/etc/apt/packages.conf'
+  # requirements
+  link_file "$_sharedd/shared_script_maintain_debian.sh" "$HOME/.local/bin/maintain-debian"
+  link_file "$_sharedd/shared_script_update.sh" "$HOME/.local/bin/update"
+  link_file --root "$_hostd/dldell_conf_apt_declared_packages.conf" '/etc/apt/packages.conf'
   # [[ " $* " == *' --skip '* ]] || "$HOME/.local/bin/update" --force
 
   # boot

@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# keeps macos up to date with software updates
 set -euo pipefail
 
 _check=0 _force=0
@@ -9,27 +10,22 @@ for _arg; do
   esac
 done
 
-_is_in_sync() { [[ $_updates == *'No new software available'* ]]; }
-_updates=$(softwareupdate --list 2>&1)
-
-_apply_install() { softwareupdate --install --all --no-scan; }
-
-_preview_install() { sed -n 's/^\* Label: //p' <<<"$_updates" | grep . || printf '%s\n' "$_updates"; }
-
-_step() {
-  local _action=$3 _subject=$2 _verb=$1
-  local _answer _preview
-  _preview=$("_preview_$_action" 2>&1)
-  [[ -n $_preview ]] || return 0
-  if ! ((_force)); then
-    printf '%s\n' "$_preview"
-    read -rp "$_verb $_subject? [Y/n] " _answer
-    [[ -z $_answer || $_answer == [yY]* ]] || return 0
-  fi
-  "_apply_$_action"
+_confirm() {
+  local _answer
+  ((_force)) && return
+  printf '%s\n' "${@:2}"
+  read -rp "$1 macOS updates? [Y/n] " _answer
+  [[ -z $_answer || $_answer == [yY]* ]]
 }
+
+_is_in_sync() { [[ $_updates == *'No new software available'* ]]; }
+
+# lists available updates
+_updates=$(softwareupdate --list 2>&1)
 
 _is_in_sync && exit
 ((_check)) && exit 1
 
-_step 'Install' 'macOS updates' install
+# installs updates, previewing their labels when found
+_labels=$(sed -n 's/^\* Label: //p' <<<"$_updates")
+if _confirm Install "${_labels:-$_updates}"; then softwareupdate --install --all --no-scan; fi

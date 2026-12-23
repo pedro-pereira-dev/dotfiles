@@ -23,7 +23,7 @@ dots_sync() {
   # # requirements
   # link_file "$_sharedd/shared_script_maintain_debian.sh" "$HOME/.local/bin/maintain-debian"
   # link_file "$_sharedd/shared_script_update.sh" "$HOME/.local/bin/update"
-  # link_file --root "$_hostd/dsoci_conf_apt_packages.conf" '/etc/apt/packages.conf'
+  # link_file --root "$_hostd/dsoci_conf_apt_declared_packages.conf" '/etc/apt/packages.conf'
   # [[ " $* " == *' --skip '* ]] || "$HOME/.local/bin/update" --force
 
   # boot
