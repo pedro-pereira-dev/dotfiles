@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+set -euo pipefail
 
 pkill -x tofi && exit 0
 
@@ -31,7 +32,7 @@ done
 choice=$({
   printf '%s\n' "${entries[@]}"
   printf '%s\n' "${!apps[@]}" | sort
-} | tofi --prompt-text 'run: ')
+} | tofi --prompt-text 'run: ' || true)
 
 case $choice in
 '') ;;
@@ -43,7 +44,7 @@ case $choice in
 'Desktop: Reconfigure') labwc --reconfigure ;;
 'Desktop: Exit') labwc --exit ;;
 *)
-  cmd=$(sed 's/ *%[a-zA-Z]//g' <<<"${apps[$choice]}")
+  cmd=$(sed 's/ *%[a-zA-Z]//g' <<<"${apps[$choice]:-}")
   setsid -f sh -c "$cmd" >/dev/null 2>&1
   ;;
 esac

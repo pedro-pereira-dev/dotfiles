@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # shellcheck disable=SC2016,SC2329
-set -eou pipefail
+set -euo pipefail
 if ! command -v debootstrap >/dev/null; then echo 'debootstrap is required' >&2 && exit 1; fi
 
 is_aarch64() { test "$(uname -m)" = aarch64; }

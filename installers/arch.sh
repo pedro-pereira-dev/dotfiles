@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # shellcheck disable=SC2016,SC2329
-set -eou pipefail
+set -euo pipefail
 
 is_aarch64() { test "$(uname -m)" = aarch64; }
 is_amd64() { test "$(uname -m)" = x86_64; }

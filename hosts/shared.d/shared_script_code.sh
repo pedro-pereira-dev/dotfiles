@@ -1,17 +1,18 @@
 #!/usr/bin/env bash
+set -euo pipefail
 
 function has_tmux_session() { tmux has-session -t="$1" >/dev/null 2>&1; }
 function is_tmux_running() { [[ -n $(pgrep tmux) ]] && return 0 || return 1; }
-function is_tmux_session() { [[ -n ${TMUX} ]] && return 0 || return 1; }
+function is_tmux_session() { [[ -n ${TMUX:-} ]] && return 0 || return 1; }
 function find_target() {
   find ~/workspace -type d \
     -exec test -d '{}/.git' -a '{}' != '.' \; -print -prune \
     -o -print
 }
 
-TARGET=$(zoxide query "${@:1}" 2>/dev/null)
-[[ -z ${*:1} ]] && TARGET=$(find_target | fzf)
-[[ -n ${*:1} && -z ${TARGET} ]] && TARGET=$(find_target | fzf --query "${*:1}")
+TARGET=$(zoxide query "${@:1}" 2>/dev/null || true)
+[[ -z ${*:1} ]] && TARGET=$(find_target | fzf || true)
+[[ -n ${*:1} && -z ${TARGET} ]] && TARGET=$(find_target | fzf --query "${*:1}" || true)
 [[ -z ${TARGET} ]] && exit 0
 
 REALPATH_TARGET=$(realpath "${TARGET}")
