@@ -7,6 +7,8 @@ _BOOT_SIZE=+1G
 _SWAP_SIZE=+4G
 _ROOT_SIZE=''
 
+_DESKTOP=yes
+
 dots_setup() {
   # installs git
   if ! command -v git >/dev/null; then

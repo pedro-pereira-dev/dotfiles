@@ -5,6 +5,7 @@ set -euo pipefail
 is_aarch64() { test "$(uname -m)" = aarch64; }
 is_amd64() { test "$(uname -m)" = x86_64; }
 
+is_desktop() { test -n "$_desktop"; }
 is_device() { test -e "$1"; }
 is_hostname() { case $1 in '' | *[!a-zA-Z0-9-]*) return 1 ;; esac; }
 is_mounted() { test -n "$(lsblk -no MOUNTPOINTS "$1")"; }
@@ -33,6 +34,7 @@ ask_password() {
 _boot_dev='' _swap_dev='' _root_dev=''
 _hostname='' _password=''
 _keymap='' _timezone=''
+_desktop=''
 
 while [ $# -gt 0 ]; do
   _value=$(value_of "${2:-}")
@@ -44,6 +46,7 @@ while [ $# -gt 0 ]; do
   --password) _password=$_value ;;
   --keymap) _keymap=$_value ;;
   --timezone) _timezone=$_value ;;
+  --desktop) _desktop=yes _value='' ;;
   esac
   if [ -n "$_value" ]; then shift 2; else shift; fi
 done
@@ -66,6 +69,7 @@ echo " - Hostname: $_hostname"
 echo ' - Password: ********'
 echo " - Keymap: $_keymap"
 echo " - Timezone: $_timezone"
+if is_desktop; then echo ' - Desktop profile: yes'; fi
 echo ''
 echo "All data from devices $_boot_dev $_swap_dev $_root_dev will be erased!"
 printf 'Press enter to continue...' && read -r _
@@ -131,6 +135,11 @@ echo '*/* installer_make.conf' >/mnt/etc/portage/package.env
 } >/mnt/etc/portage/env/installer_make.conf
 
 chroot /mnt /bin/bash -c 'emerge-webrsync'
+
+if is_desktop; then
+  _profile=$(chroot /mnt /bin/bash -c 'eselect profile list' | awk '$2 ~ /\/desktop\/systemd$/ && !p {print $2; p=1}')
+  chroot /mnt /bin/bash -c "eselect profile set $_profile"
+fi
 
 echo 'LANG=en_US.UTF-8' >/mnt/etc/locale.conf
 echo 'en_US.UTF-8 UTF-8' >/mnt/etc/locale.gen

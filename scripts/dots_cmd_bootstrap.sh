@@ -33,7 +33,8 @@ dots_bootstrap() {
       --root "$(_get_partition "$_DISK" 3)" \
       \
       --keymap pt-latin9 \
-      --timezone Europe/Lisbon
+      --timezone Europe/Lisbon \
+      ${_DESKTOP:+--desktop}
 
   chroot /mnt /bin/bash <<EOF
 env-update && source /etc/profile

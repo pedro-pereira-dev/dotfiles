@@ -15,7 +15,7 @@ With a clone it runs the clone as is. Run `dots update` to refresh it.
 
 ```
 dots bootstrap --password PASS [--host NAME]
-                                     wipes the host disk, installs debian, creates the user, then install
+                                     wipes the host disk, installs gentoo, creates the user, then install
 dots update                          clone the workspace, or fetch origin and reset it hard
 dots sync      [--host NAME]        links files and applies settings for the host
 dots install   [--host NAME]        installs dependencies, then update and sync
@@ -55,6 +55,6 @@ passwd
 Alpine live ISO dots bootstrap execution example:
 
 ```bash
-apk add bash curl debootstrap util-linux e2fsprogs dosfstools tar xz coreutils grep sed gawk
+apk add bash curl util-linux e2fsprogs dosfstools tar xz coreutils grep sed gawk
 curl -fsSL https://raw.githubusercontent.com/pedro-pereira-dev/dotfiles/main/dots | bash -s -- bootstrap --password test --host dsoci
 ```
