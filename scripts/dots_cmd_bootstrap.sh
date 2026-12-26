@@ -24,7 +24,7 @@ dots_bootstrap() {
     fdisk "$_DISK"
 
   printf '\n' |
-    bash "$DOTS_ROOT/installers/gentoo.sh" \
+    bash "$DOTS_ROOT/tools/install_gentoo.sh" \
       --hostname "$_host" \
       --password "$_password" \
       \
