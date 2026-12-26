@@ -24,7 +24,7 @@ dots_bootstrap() {
     fdisk "$_DISK"
 
   printf '\n' |
-    bash "$DOTS_ROOT/installers/debian.sh" \
+    bash "$DOTS_ROOT/installers/gentoo.sh" \
       --hostname "$_host" \
       --password "$_password" \
       \
@@ -32,11 +32,12 @@ dots_bootstrap() {
       --swap "$(_get_partition "$_DISK" 2)" \
       --root "$(_get_partition "$_DISK" 3)" \
       \
-      --keymap pt \
+      --keymap pt-latin9 \
       --timezone Europe/Lisbon
 
   chroot /mnt /bin/bash <<EOF
-DEBIAN_FRONTEND=noninteractive apt install -y curl git sudo
+env-update && source /etc/profile
+emerge --ask=n -1n app-admin/sudo dev-vcs/git
 
 mkdir -p /etc/sudoers.d
 echo '%wheel ALL=(ALL:ALL) ALL' > /etc/sudoers.d/00_wheel

@@ -1,0 +1,6 @@
+<?xml version="1.0"?>
+<openbox_menu>
+  <menu id="settings-menu" label="Settings">
+    <item label="Wi-Fi"><action name="Execute" command="iwmenu -l custom --launcher-command &quot;tofi --prompt-text '{hint}: ' {password_flag:--hide-input=true}&quot;" /></item>
+  </menu>
+</openbox_menu>
