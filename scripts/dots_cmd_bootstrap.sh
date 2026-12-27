@@ -36,6 +36,9 @@ dots_bootstrap() {
       --timezone Europe/Lisbon \
       ${_DESKTOP:+--desktop}
 
+  rm -f /mnt/etc/resolv.conf
+  cp -L /etc/resolv.conf /mnt/etc/resolv.conf
+
   chroot /mnt /bin/bash <<EOF
 env-update && source /etc/profile
 emerge --ask=n -1n app-admin/sudo dev-vcs/git
