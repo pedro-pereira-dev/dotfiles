@@ -39,7 +39,7 @@ dots_sync() {
   link_file "$_hostd/bra-m0234_script_maintain_homebrew.sh" "$HOME/.local/bin/maintain-homebrew"
   link_file "$_hostd/bra-m0234_script_maintain_macos.sh" "$HOME/.local/bin/maintain-macos"
   link_file "$_hostd/bra-m0234_script_maintain_podman_machine.sh" "$HOME/.local/bin/maintain-podman-machine"
-  link_file "$_sharedd/shared_script_update.sh" "$HOME/.local/bin/update"
+  link_file "$_sharedd/conf.d/shared_script_update.sh" "$HOME/.local/bin/update"
   [[ " $* " == *' --skip '* ]] || "$HOME/.local/bin/update" --force
 
   # sets homebrew bash as the user shell
@@ -57,25 +57,25 @@ dots_sync() {
   fi
 
   # bash
-  link_file "$_sharedd/shared_conf_bash_profile.sh" "$HOME/.bash_profile"
-  link_file "$_sharedd/shared_conf_bash_bashrc.sh" "$HOME/.bashrc"
-  link_file "$_sharedd/shared_conf_bash_bashrc_prepend_path.sh" "$HOME/.bashrc.d/prepend_path.sh"
-  link_file "$_sharedd/shared_conf_bash_bashrc_set_prompt.sh" "$HOME/.bashrc.d/set_prompt.sh"
+  link_file "$_sharedd/conf.d/shared_conf_bash_profile.sh" "$HOME/.bash_profile"
+  link_file "$_sharedd/conf.d/shared_conf_bash_bashrc.sh" "$HOME/.bashrc"
+  link_file "$_sharedd/conf.d/shared_conf_bash_bashrc_prepend_path.sh" "$HOME/.bashrc.d/prepend_path.sh"
+  link_file "$_sharedd/conf.d/shared_conf_bash_bashrc_set_prompt.sh" "$HOME/.bashrc.d/set_prompt.sh"
 
   # terminal emulator
-  link_file "$_sharedd/shared_conf_alacritty.toml" "$HOME/.config/alacritty/alacritty.toml"
-  link_file "$_sharedd/shared_conf_tmux.conf" "$HOME/.config/tmux/tmux.conf"
+  link_file "$_sharedd/conf.d/shared_conf_alacritty.toml" "$HOME/.config/alacritty/alacritty.toml"
+  link_file "$_sharedd/conf.d/shared_conf_tmux.conf" "$HOME/.config/tmux/tmux.conf"
 
   # coding tools
-  link_file "$_sharedd/shared_conf_neovim_init.lua" "$HOME/.config/nvim/init.lua"
-  link_file "$_sharedd/shared_script_code.sh" "$HOME/.local/bin/code"
-  link_file "$_sharedd/shared_script_neovim_reloadable.sh" "$HOME/.local/bin/nvim-reloadable"
+  link_file "$_sharedd/conf.d/shared_conf_neovim_init.lua" "$HOME/.config/nvim/init.lua"
+  link_file "$_sharedd/conf.d/shared_script_code.sh" "$HOME/.local/bin/code"
+  link_file "$_sharedd/conf.d/shared_script_neovim_reloadable.sh" "$HOME/.local/bin/nvim-reloadable"
 
   # WIP --------------------------------------------------------------------------------------------------
-  link_file "$_sharedd/shared_conf_git_gitconfig.ini" "$HOME/.gitconfig"
-  link_file "$_sharedd/shared_conf_git_gitconfig_mercedes.ini" "$HOME/.gitconfig.mercedes"
-  link_file "$_sharedd/shared_conf_ssh_authorized_keys.conf" "$HOME/.ssh/authorized_keys"
-  link_file "$_sharedd/shared_conf_ssh_config.conf" "$HOME/.ssh/config"
+  link_file "$_sharedd/conf.d/shared_conf_git_gitconfig.ini" "$HOME/.gitconfig"
+  link_file "$_sharedd/conf.d/shared_conf_git_gitconfig_mercedes.ini" "$HOME/.gitconfig.mercedes"
+  link_file "$_sharedd/conf.d/shared_conf_ssh_authorized_keys.conf" "$HOME/.ssh/authorized_keys"
+  link_file "$_sharedd/conf.d/shared_conf_ssh_config.conf" "$HOME/.ssh/config"
   # WIP --------------------------------------------------------------------------------------------------
 
   # forces karabiner configuration from dotfiles
