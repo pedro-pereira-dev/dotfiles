@@ -31,6 +31,7 @@ dots_sync() {
   link_file --root "$_sharedd/conf.d/shared_conf_portage_package_mask.conf" '/etc/portage/package.mask'
 
   # requirements
+  link_file "$_sharedd/conf.d/shared_script_maintain_podman.sh" "$HOME/.local/bin/maintain-podman"
   link_file "$_sharedd/conf.d/shared_script_maintain_portage.sh" "$HOME/.local/bin/maintain-portage"
   link_file "$_sharedd/conf.d/shared_script_update.sh" "$HOME/.local/bin/update"
   [[ " $* " == *' --skip '* ]] || "$HOME/.local/bin/update" --force
@@ -52,6 +53,12 @@ dots_sync() {
   apply_ufw_rules
   run_as_root systemctl enable ufw.service
   run_as_root systemctl restart ufw.service
+
+  # haproxy
+  link_file --root "$_hostd/gsoci_conf_haproxy.conf" '/etc/haproxy/haproxy.cfg'
+  link_file --root "$_hostd/gsoci_quadlet_haproxy.conf" '/etc/containers/systemd/haproxy.container'
+  run_as_root systemctl daemon-reload
+  run_as_root systemctl restart haproxy.service
 
   # sshd
   link_file "$_sharedd/conf.d/shared_conf_ssh_authorized_keys.conf" "$HOME/.ssh/authorized_keys"
