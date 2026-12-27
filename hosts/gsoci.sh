@@ -57,19 +57,19 @@ dots_sync() {
   run_as_root sysctl --system >/dev/null
 
   # haproxy
-  link_file --root "$_hostd/gsoci_conf_haproxy.conf" '/etc/haproxy/haproxy.cfg'
+  run_as_root install -D -m 644 "$_hostd/gsoci_conf_haproxy.conf" /etc/haproxy/haproxy.cfg
   if ! id haproxy-user >/dev/null 2>&1; then
     run_as_root useradd -m -s /usr/sbin/nologin haproxy-user
   fi
-  run_as_root loginctl enable-linger haproxy-user
-  run_as_root install -d -o haproxy-user -g haproxy-user /home/haproxy-user/.config /home/haproxy-user/.config/containers /home/haproxy-user/.config/containers/systemd
-  link_file --root "$_hostd/gsoci_quadlet_haproxy.conf" "/home/haproxy-user/.config/containers/systemd/haproxy.container"
-  run_as_root rm -f /etc/containers/systemd/haproxy.container
-  run_as_root systemctl daemon-reload
-  run_as_root systemctl stop haproxy.service 2>/dev/null || true
-  run_as_root systemctl start "user@$(id -u haproxy-user).service"
-  run_as_root runuser -u haproxy-user -- env "XDG_RUNTIME_DIR=/run/user/$(id -u haproxy-user)" systemctl --user daemon-reload
-  run_as_root runuser -u haproxy-user -- env "XDG_RUNTIME_DIR=/run/user/$(id -u haproxy-user)" systemctl --user restart haproxy.service
+  if [[ -d /run/systemd/system ]]; then
+    run_as_root loginctl enable-linger haproxy-user
+    run_as_root install -d -o haproxy-user -g haproxy-user /home/haproxy-user/.config /home/haproxy-user/.config/containers /home/haproxy-user/.config/containers/systemd
+    run_as_root install -o haproxy-user -g haproxy-user -m 644 "$_hostd/gsoci_quadlet_haproxy.conf" /home/haproxy-user/.config/containers/systemd/haproxy.container
+    run_as_root systemctl daemon-reload
+    run_as_root systemctl start "user@$(id -u haproxy-user).service"
+    run_as_root runuser -u haproxy-user -- env "XDG_RUNTIME_DIR=/run/user/$(id -u haproxy-user)" systemctl --user daemon-reload
+    run_as_root runuser -u haproxy-user -- env "XDG_RUNTIME_DIR=/run/user/$(id -u haproxy-user)" systemctl --user restart haproxy.service
+  fi
 
   # firewall
   run_as_root ufw --force reset >/dev/null
