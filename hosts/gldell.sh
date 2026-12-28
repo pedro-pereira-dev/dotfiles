@@ -44,8 +44,8 @@ dots_sync() {
   # network
   run_as_root install -Dm644 "$_hostd/gldell_conf_systemd_networkd.conf" '/etc/systemd/network/gldell_conf_systemd_networkd.network'
   run_as_root systemctl enable iwd.service systemd-networkd.service systemd-resolved.service
-  run_as_root systemctl restart iwd.service systemd-networkd.service systemd-resolved.service
-  run_as_root networkctl reload
+  is_bootstrap || run_as_root systemctl restart iwd.service systemd-networkd.service systemd-resolved.service
+  is_bootstrap || run_as_root networkctl reload
 
   # bash
   link_file "$_confd/shared_conf_bash_bashrc.sh" "$HOME/.bashrc"
@@ -56,7 +56,7 @@ dots_sync() {
   # sshd
   link_file --root "$_servicesd/sshd/shared_conf_sshd.conf" '/etc/ssh/sshd_config.d/shared_conf_sshd.conf'
   run_as_root systemctl enable sshd.service
-  run_as_root systemctl restart sshd.service
+  is_bootstrap || run_as_root systemctl restart sshd.service
 
   # graphical
   link_file "$_confd/shared_conf_alacritty.toml" "$HOME/.config/alacritty/alacritty.toml"
@@ -77,12 +77,14 @@ dots_sync() {
   link_file "$_confd/shared_script_neovim_reloadable.sh" "$HOME/.local/bin/nvim-reloadable"
 
   # firewall
-  run_as_root ufw --force reset >/dev/null
-  run_as_root ufw default allow outgoing >/dev/null
-  run_as_root ufw default deny incoming >/dev/null
-  run_as_root ufw limit 22/tcp >/dev/null # openssh - ssh
-  run_as_root ufw --force enable >/dev/null
-  run_as_root systemctl enable ufw.service >/dev/null
-  run_as_root systemctl restart ufw.service >/dev/null
-  run_as_root ufw status
+  if ! is_bootstrap; then
+    run_as_root ufw --force reset >/dev/null
+    run_as_root ufw default allow outgoing >/dev/null
+    run_as_root ufw default deny incoming >/dev/null
+    run_as_root ufw limit 22/tcp >/dev/null # openssh - ssh
+    run_as_root ufw --force enable >/dev/null
+    run_as_root systemctl enable ufw.service >/dev/null
+    run_as_root systemctl restart ufw.service >/dev/null
+    run_as_root ufw status
+  fi
 }

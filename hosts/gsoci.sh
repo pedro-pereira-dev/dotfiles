@@ -52,9 +52,9 @@ dots_sync() {
   # sshd
   link_file "$_confd/shared_conf_ssh_authorized_keys.conf" "$HOME/.ssh/authorized_keys"
   link_file --root "$_servicesd/sshd/shared_conf_sshd.conf" '/etc/ssh/sshd_config.d/shared_conf_sshd.conf'
-  run_as_root systemctl daemon-reload
+  is_bootstrap || run_as_root systemctl daemon-reload
   run_as_root systemctl enable sshd.service
-  run_as_root systemctl restart sshd.service
+  is_bootstrap || run_as_root systemctl restart sshd.service
 
   # bash
   link_file "$_confd/shared_conf_bash_bashrc.sh" "$HOME/.bashrc"
@@ -69,20 +69,22 @@ dots_sync() {
   BIND=$_bind STORE=$_store awk '/@store@/ { print ENVIRON["STORE"]; next } { sub(/@bind@/, ENVIRON["BIND"]) } 1' "$_hostd/gsoci_conf_haproxy.conf" | run_as_root install -D -m 644 /dev/stdin /etc/haproxy/haproxy.cfg
   run_as_root install -D -m 644 "$_hostd/gsoci_conf_systemd_haproxy.ini" /etc/systemd/system/haproxy.service
   run_as_root install -D -m 755 "$_hostd/gsoci_script_haproxy_certs.sh" /usr/local/sbin/haproxy-certs
-  run_as_root systemctl daemon-reload
+  is_bootstrap || run_as_root systemctl daemon-reload
   run_as_root systemctl enable haproxy.service
-  run_as_root systemctl restart haproxy.service
+  is_bootstrap || run_as_root systemctl restart haproxy.service
 
   # firewall
-  run_as_root ufw --force reset >/dev/null
-  run_as_root ufw default allow outgoing >/dev/null
-  run_as_root ufw default deny incoming >/dev/null
-  run_as_root ufw limit 22/tcp >/dev/null  # openssh - ssh
-  run_as_root ufw allow 80/tcp >/dev/null  # haproxy - http
-  run_as_root ufw allow 443/tcp >/dev/null # haproxy - https
-  run_as_root ufw --force enable >/dev/null
-  run_as_root systemctl daemon-reload
-  run_as_root systemctl enable ufw.service >/dev/null
-  run_as_root systemctl restart ufw.service >/dev/null
-  run_as_root ufw status
+  if ! is_bootstrap; then
+    run_as_root ufw --force reset >/dev/null
+    run_as_root ufw default allow outgoing >/dev/null
+    run_as_root ufw default deny incoming >/dev/null
+    run_as_root ufw limit 22/tcp >/dev/null  # openssh - ssh
+    run_as_root ufw allow 80/tcp >/dev/null  # haproxy - http
+    run_as_root ufw allow 443/tcp >/dev/null # haproxy - https
+    run_as_root ufw --force enable >/dev/null
+    run_as_root systemctl daemon-reload
+    run_as_root systemctl enable ufw.service >/dev/null
+    run_as_root systemctl restart ufw.service >/dev/null
+    run_as_root ufw status
+  fi
 }

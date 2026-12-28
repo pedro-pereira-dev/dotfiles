@@ -8,7 +8,7 @@ for _arg; do
   esac
 done
 
-[[ -d /run/systemd/system ]] || exit 0
+[[ -z ${DOTS_BOOTSTRAP-} ]] || exit 0
 
 _run_as_root() {
   if [[ $EUID -eq 0 ]]; then

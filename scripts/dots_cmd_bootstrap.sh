@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # shellcheck disable=SC2046
 
+is_bootstrap() { [[ -n ${DOTS_BOOTSTRAP-} ]]; }
+
 _get_partition() { lsblk -nro NAME,TYPE "$1" | awk -v n="$2" '$2 == "part" && $1 ~ n"$" {print "/dev/"$1; exit}'; }
 
 dots_bootstrap() {
@@ -55,7 +57,7 @@ echo '$_USER ALL=(ALL:ALL) NOPASSWD: ALL' > /etc/sudoers.d/bootstrap
 chmod 0440 /etc/sudoers.d/bootstrap
 
 curl -fsSL ${DOTFILES_URL/github.com/raw.githubusercontent.com}/$DOTFILES_BRANCH/dots |
-  DOTFILES_BRANCH=$DOTFILES_BRANCH DOTFILES_URL=$DOTFILES_URL DOTS_FETCHED= \
+  DOTFILES_BRANCH=$DOTFILES_BRANCH DOTFILES_URL=$DOTFILES_URL DOTS_BOOTSTRAP=1 DOTS_FETCHED= \
   bash -s -- install --host $_host
 
 rm -f /etc/sudoers.d/bootstrap

@@ -14,7 +14,7 @@ dots_install() {
     "$DOTFILES_WORKSPACE/dots" sync --host "$_host"
     return
   fi
-  run_as_user "$_user" env DOTFILES_BRANCH="$DOTFILES_BRANCH" DOTFILES_URL="$DOTFILES_URL" \
+  run_as_user "$_user" env DOTFILES_BRANCH="$DOTFILES_BRANCH" DOTFILES_URL="$DOTFILES_URL" DOTS_BOOTSTRAP="${DOTS_BOOTSTRAP-}" \
     bash -c 'bash -s -- update && "$HOME/workspace/personal/dotfiles/dots" sync --host "$1"' _ "$_host" \
     <"$DOTS_ROOT/dots"
 }
