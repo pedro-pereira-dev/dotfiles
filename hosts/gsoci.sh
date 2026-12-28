@@ -67,7 +67,7 @@ dots_sync() {
   _bind=$(printf 'crt %s.pem\n' "${_DOMAINS[@]}" | paste -sd ' ' -)
   _store=$(printf '%s\n' "${_DOMAINS[@]}" | sed 's/.*/  load crt &.pem acme letsencrypt domains &/')
   BIND=$_bind STORE=$_store awk '/@store@/ { print ENVIRON["STORE"]; next } { sub(/@bind@/, ENVIRON["BIND"]) } 1' "$_hostd/gsoci_conf_haproxy.conf" | run_as_root install -D -m 644 /dev/stdin /etc/haproxy/haproxy.cfg
-  run_as_root install -D -m 644 "$_hostd/gsoci_conf_systemd_haproxy.ini" /etc/systemd/system/haproxy.service
+  link_file --root "$_hostd/gsoci_conf_systemd_haproxy.ini" /etc/systemd/system/haproxy.service
   run_as_root install -D -m 755 "$_hostd/gsoci_script_haproxy_certs.sh" /usr/local/sbin/haproxy-certs
   is_bootstrap || run_as_root systemctl daemon-reload
   run_as_root systemctl enable haproxy.service
@@ -75,16 +75,15 @@ dots_sync() {
 
   # firewall
   if ! is_bootstrap; then
-    run_as_root ufw --force reset >/dev/null
-    run_as_root ufw default allow outgoing >/dev/null
-    run_as_root ufw default deny incoming >/dev/null
-    run_as_root ufw limit 22/tcp >/dev/null  # openssh - ssh
-    run_as_root ufw allow 80/tcp >/dev/null  # haproxy - http
-    run_as_root ufw allow 443/tcp >/dev/null # haproxy - https
-    run_as_root ufw --force enable >/dev/null
-    run_as_root systemctl daemon-reload
     run_as_root systemctl enable ufw.service >/dev/null
-    run_as_root systemctl restart ufw.service >/dev/null
-    run_as_root ufw status
+    if ! run_as_root ufw status | grep -qx 'Status: active' ||
+      [[ $(run_as_root ufw show added | tail -n +2) != $'ufw limit 22/tcp\nufw allow 80/tcp\nufw allow 443/tcp' ]]; then
+      run_as_root ufw --force reset >/dev/null
+      run_as_root ufw limit 22/tcp >/dev/null  # openssh - ssh
+      run_as_root ufw allow 80/tcp >/dev/null  # haproxy - http
+      run_as_root ufw allow 443/tcp >/dev/null # haproxy - https
+      run_as_root ufw --force enable >/dev/null
+      run_as_root ufw status
+    fi
   fi
 }

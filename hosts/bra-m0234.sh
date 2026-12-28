@@ -71,16 +71,16 @@ dots_sync() {
   link_file "$_confd/shared_script_code.sh" "$HOME/.local/bin/code"
   link_file "$_confd/shared_script_neovim_reloadable.sh" "$HOME/.local/bin/nvim-reloadable"
 
-  # WIP --------------------------------------------------------------------------------------------------
+  # git and ssh
   link_file "$_confd/shared_conf_git_gitconfig.ini" "$HOME/.gitconfig"
   link_file "$_confd/shared_conf_git_gitconfig_mercedes.ini" "$HOME/.gitconfig.mercedes"
   link_file "$_confd/shared_conf_ssh_authorized_keys.conf" "$HOME/.ssh/authorized_keys"
   link_file "$_confd/shared_conf_ssh_config.conf" "$HOME/.ssh/config"
-  # WIP --------------------------------------------------------------------------------------------------
 
-  # forces karabiner configuration from dotfiles
-  mkdir -p "$HOME/.config/karabiner"
-  install -m 644 "$_hostd/bra-m0234_conf_karabiner.json" "$HOME/.config/karabiner/karabiner.json"
+  # forces karabiner configuration from dotfiles, copied as karabiner replaces links when saving
+  if ! cmp -s "$_hostd/bra-m0234_conf_karabiner.json" "$HOME/.config/karabiner/karabiner.json"; then
+    install -D -m 644 "$_hostd/bra-m0234_conf_karabiner.json" "$HOME/.config/karabiner/karabiner.json"
+  fi
 
   # forces rectangle configuration from dotfiles, if it has changed
   if ! cmp -s "$_hostd/bra-m0234_conf_rectangle.json" "$HOME/.local/state/rectangle/applied.json"; then
@@ -92,10 +92,14 @@ dots_sync() {
     cp "$_hostd/bra-m0234_conf_rectangle.json" "$HOME/.local/state/rectangle/applied.json"
   fi
 
-  # forces alttab configuration from dotfiles
-  osascript -e 'if application "AltTab" is running then tell application "AltTab" to quit'
-  defaults import com.lwouis.alt-tab-macos "$_hostd/bra-m0234_conf_alttab.plist"
-  open -a AltTab
+  # forces alttab configuration from dotfiles, if it has changed
+  if ! cmp -s "$_hostd/bra-m0234_conf_alttab.plist" "$HOME/.local/state/alttab/applied.plist"; then
+    osascript -e 'if application "AltTab" is running then tell application "AltTab" to quit'
+    defaults import com.lwouis.alt-tab-macos "$_hostd/bra-m0234_conf_alttab.plist"
+    open -a AltTab
+    mkdir -p "$HOME/.local/state/alttab"
+    cp "$_hostd/bra-m0234_conf_alttab.plist" "$HOME/.local/state/alttab/applied.plist"
+  fi
 
   # enables touch id for sudo
   local _sudo_local=$'auth       optional       /opt/homebrew/lib/pam/pam_reattach.so\nauth       sufficient     pam_tid.so'
@@ -103,20 +107,29 @@ dots_sync() {
     sudo tee /etc/pam.d/sudo_local <<<"$_sudo_local" >/dev/null
   fi
 
-  # replaces pinned dock apps in one write
+  # snapshots the settings to restart the interface apps only if they change
+  local -a _domains=(-g com.apple.desktopservices com.apple.dock com.apple.finder com.apple.AppleMultitouchTrackpad com.apple.driver.AppleBluetoothMultitouch.trackpad)
+  local _domain _settings
+  _settings=$(for _domain in "${_domains[@]}"; do defaults read "$_domain" 2>/dev/null; done)
+
+  # replaces pinned dock apps in one write, if they have changed
   local -a _apps=(
     '/Applications/Alacritty.app'
     '/Applications/Google Chrome.app'
     '/Applications/Microsoft Teams.app'
     '/Applications/Microsoft Outlook.app'
   )
-  local -a _tiles=(-array)
-  local _app
+  local -a _tiles=(-array) _urls=()
+  local _app _url
   for _app in "${_apps[@]}"; do
     [[ -d $_app ]] || continue
-    _tiles+=("<dict><key>tile-data</key><dict><key>file-data</key><dict><key>_CFURLString</key><string>$_app</string><key>_CFURLStringType</key><integer>0</integer></dict></dict></dict>")
+    _url="file://${_app// /%20}/"
+    _urls+=("$_url")
+    _tiles+=("<dict><key>tile-data</key><dict><key>file-data</key><dict><key>_CFURLString</key><string>$_url</string><key>_CFURLStringType</key><integer>15</integer></dict></dict></dict>")
   done
-  defaults write com.apple.dock persistent-apps "${_tiles[@]}"
+  if [[ $(defaults read com.apple.dock persistent-apps 2>/dev/null | sed -n 's/^ *"_CFURLString" = "\(.*\)";$/\1/p') != "$(printf '%s\n' "${_urls[@]}")" ]]; then
+    defaults write com.apple.dock persistent-apps "${_tiles[@]}"
+  fi
 
   # syncs 'open at login' with the installed apps in this list
   local -a _login_items=(
@@ -147,7 +160,6 @@ end run
 APPLESCRIPT
 
   # overrides settings not in the ui
-  local _domain
   defaults write -g AppleFontSmoothing -int 2                                  # smooths the edges of on-screen text
   defaults write -g ApplePressAndHoldEnabled -bool false                       # holding a letter repeats it instead of showing accent choices
   defaults write -g AppleShowAllFiles -bool true                               # shows hidden files
@@ -160,17 +172,14 @@ APPLESCRIPT
   defaults write com.apple.finder QuitMenuItem -bool true                      # adds quit to the finder menu
   defaults write com.apple.finder _FXShowPosixPathInTitle -bool true           # shows the full file path in finder window titles
   for _domain in com.apple.AppleMultitouchTrackpad com.apple.driver.AppleBluetoothMultitouch.trackpad; do
-    defaults write "$_domain" MouseHorizontalScroll -bool true                  # enables side-to-side scrolling
     defaults write "$_domain" MouseMomentumScroll -bool false                   # scrolling stops after scrolling stops
-    defaults write "$_domain" MouseVerticalScroll -bool true                    # enables up-and-down scrolling
-    defaults write "$_domain" TrackpadHorizScroll -int 1                        # enables horizontal scrolling
     defaults write "$_domain" TrackpadMomentumScroll -bool false                # scrolling stops when you lift your fingers
-    defaults write "$_domain" TrackpadScroll -bool true                         # enables up-and-down scrolling
     defaults write "$_domain" TrackpadTwoFingerFromRightEdgeSwipeGesture -int 0 # swiping in from the right edge does nothing
   done
 
-  # restarts the interface apps so they pick up the changes
-  killall Dock Finder SystemUIServer ControlCenter 2>/dev/null || true
-  # applies the remaining system settings
-  /System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u
+  # restarts the interface apps and applies the system settings, if any has changed
+  if [[ $(for _domain in "${_domains[@]}"; do defaults read "$_domain" 2>/dev/null; done) != "$_settings" ]]; then
+    killall Dock Finder SystemUIServer ControlCenter 2>/dev/null || true
+    /System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u
+  fi
 }

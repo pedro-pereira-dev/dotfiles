@@ -2,6 +2,6 @@
 set -euo pipefail
 while true; do
   status=0
-  $(which nvim) "$@" || status=$?
+  nvim "$@" || status=$?
   [ "$status" -ne 1 ] && break
 done

@@ -78,13 +78,13 @@ dots_sync() {
 
   # firewall
   if ! is_bootstrap; then
-    run_as_root ufw --force reset >/dev/null
-    run_as_root ufw default allow outgoing >/dev/null
-    run_as_root ufw default deny incoming >/dev/null
-    run_as_root ufw limit 22/tcp >/dev/null # openssh - ssh
-    run_as_root ufw --force enable >/dev/null
     run_as_root systemctl enable ufw.service >/dev/null
-    run_as_root systemctl restart ufw.service >/dev/null
-    run_as_root ufw status
+    if ! run_as_root ufw status | grep -qx 'Status: active' ||
+      [[ $(run_as_root ufw show added | tail -n +2) != 'ufw limit 22/tcp' ]]; then
+      run_as_root ufw --force reset >/dev/null
+      run_as_root ufw limit 22/tcp >/dev/null # openssh - ssh
+      run_as_root ufw --force enable >/dev/null
+      run_as_root ufw status
+    fi
   fi
 }
