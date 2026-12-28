@@ -43,6 +43,7 @@ dots_sync() {
   # sshd
   link_file "$_confd/shared_conf_ssh_authorized_keys.conf" "$HOME/.ssh/authorized_keys"
   link_file --root "$_servicesd/sshd/shared_conf_sshd.conf" '/etc/ssh/sshd_config.d/shared_conf_sshd.conf'
+  run_as_root systemctl daemon-reload
   run_as_root systemctl enable sshd.service
   run_as_root systemctl restart sshd.service
 
@@ -52,24 +53,12 @@ dots_sync() {
   link_file "$_confd/shared_conf_bash_bashrc_set_prompt.sh" "$HOME/.bashrc.d/set_prompt.sh"
   link_file "$_confd/shared_conf_bash_profile.sh" "$HOME/.bash_profile"
 
-  # unprivileged ports
-  link_file --root "$_hostd/gsoci_conf_sysctl_unprivileged_ports.conf" '/etc/sysctl.d/gsoci_conf_sysctl_unprivileged_ports.conf'
-  run_as_root sysctl --system >/dev/null
-
   # haproxy
   run_as_root install -D -m 644 "$_hostd/gsoci_conf_haproxy.conf" /etc/haproxy/haproxy.cfg
-  if ! id haproxy-user >/dev/null 2>&1; then
-    run_as_root useradd -m -s /usr/sbin/nologin haproxy-user
-  fi
-  if [[ -d /run/systemd/system ]]; then
-    run_as_root loginctl enable-linger haproxy-user
-    run_as_root install -d -o haproxy-user -g haproxy-user /home/haproxy-user/.config /home/haproxy-user/.config/containers /home/haproxy-user/.config/containers/systemd
-    run_as_root install -o haproxy-user -g haproxy-user -m 644 "$_hostd/gsoci_quadlet_haproxy.conf" /home/haproxy-user/.config/containers/systemd/haproxy.container
-    run_as_root systemctl daemon-reload
-    run_as_root systemctl start "user@$(id -u haproxy-user).service"
-    run_as_root runuser -u haproxy-user -- env "XDG_RUNTIME_DIR=/run/user/$(id -u haproxy-user)" systemctl --user daemon-reload
-    run_as_root runuser -u haproxy-user -- env "XDG_RUNTIME_DIR=/run/user/$(id -u haproxy-user)" systemctl --user restart haproxy.service
-  fi
+  run_as_root install -D -m 644 "$_hostd/gsoci_conf_systemd_haproxy.ini" /etc/systemd/system/haproxy.service
+  run_as_root systemctl daemon-reload
+  run_as_root systemctl enable haproxy.service
+  run_as_root systemctl restart haproxy.service
 
   # firewall
   run_as_root ufw --force reset >/dev/null
@@ -78,6 +67,7 @@ dots_sync() {
   run_as_root ufw limit 22/tcp >/dev/null # openssh - ssh
   run_as_root ufw allow 80/tcp >/dev/null # haproxy - http
   run_as_root ufw --force enable >/dev/null
+  run_as_root systemctl daemon-reload
   run_as_root systemctl enable ufw.service >/dev/null
   run_as_root systemctl restart ufw.service >/dev/null
   run_as_root ufw status
