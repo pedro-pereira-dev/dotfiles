@@ -160,7 +160,7 @@ echo 'sys-kernel/linux-firmware @BINARY-REDISTRIBUTABLE' >/mnt/etc/portage/packa
 chroot /mnt /bin/bash -c 'emerge --ask=n sys-kernel/gentoo-kernel-bin sys-kernel/linux-firmware'
 chroot /mnt /bin/bash -c 'eselect news read --quiet all'
 
-printf '[Match]\nType=ether\n[Network]\nDHCP=yes\n' >/mnt/etc/systemd/network/20-ethernet.network
+printf '[Match]\nKind=!*\nType=ether\n[Network]\nDHCP=yes\n' >/mnt/etc/systemd/network/20-ethernet.network
 mkdir -p /mnt/etc/systemd/resolved.conf.d
 printf '[Resolve]\nDNSSEC=no\n' >/mnt/etc/systemd/resolved.conf.d/dnssec.conf
 echo "root:$_password" | chroot /mnt /usr/sbin/chpasswd

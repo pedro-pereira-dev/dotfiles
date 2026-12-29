@@ -62,28 +62,33 @@ dots_sync() {
   link_file "$_confd/shared_conf_bash_bashrc_set_prompt.sh" "$HOME/.bashrc.d/set_prompt.sh"
   link_file "$_confd/shared_conf_bash_profile.sh" "$HOME/.bash_profile"
 
-  # haproxy
-  local _bind _store
-  _bind=$(printf 'crt %s.pem\n' "${_DOMAINS[@]}" | paste -sd ' ' -)
-  _store=$(printf '%s\n' "${_DOMAINS[@]}" | sed 's/.*/  load crt &.pem acme letsencrypt domains &/')
-  BIND=$_bind STORE=$_store awk '/@store@/ { print ENVIRON["STORE"]; next } { sub(/@bind@/, ENVIRON["BIND"]) } 1' "$_hostd/gsoci_conf_haproxy.conf" | run_as_root install -D -m 644 /dev/stdin /etc/haproxy/haproxy.cfg
-  link_file --root "$_hostd/gsoci_conf_systemd_haproxy.ini" /etc/systemd/system/haproxy.service
-  run_as_root install -D -m 755 "$_hostd/gsoci_script_haproxy_certs.sh" /usr/local/sbin/haproxy-certs
-  is_bootstrap || run_as_root systemctl daemon-reload
-  run_as_root systemctl enable haproxy.service
-  is_bootstrap || run_as_root systemctl restart haproxy.service
+  # proxy
+  link_file --root "$_hostd/gsoci_conf_haproxy.conf" /etc/haproxy/haproxy.cfg
+  link_file --root "$_hostd/gsoci_conf_quadlet_acme.container" /etc/containers/systemd/proxy-acme.container
+  link_file --root "$_hostd/gsoci_conf_quadlet_haproxy.container" /etc/containers/systemd/proxy-haproxy.container
+  link_file --root "$_hostd/gsoci_conf_quadlet_proxy.pod" /etc/containers/systemd/proxy.pod
+  # system account without login owning the subordinate uid ranges for rootful podman userns=auto
+  id containers >/dev/null 2>&1 || run_as_root useradd --add-subids-for-system --no-create-home --shell /sbin/nologin --system containers
+  printf '[Container]\nEnvironment=DOMAINS="%s"\n' "${_DOMAINS[*]}" | run_as_root install -D -m 644 /dev/stdin /etc/containers/systemd/proxy-acme.container.d/domains.conf
+  # container data only accessible by root and the mapped container users
+  run_as_root install -d -m 700 /data/podman /data/podman/proxy /data/podman/proxy/acme /data/podman/proxy/certs /data/podman/proxy/run
+  if ! is_bootstrap; then
+    run_as_root systemctl daemon-reload
+    run_as_root systemctl restart proxy-acme.service proxy-haproxy.service proxy-pod.service
+  fi
 
   # firewall
   if ! is_bootstrap; then
     run_as_root systemctl enable ufw.service >/dev/null
-    if ! run_as_root ufw status | grep -qx 'Status: active' ||
-      [[ $(run_as_root ufw show added | tail -n +2) != $'ufw limit 22/tcp\nufw allow 80/tcp\nufw allow 443/tcp' ]]; then
-      run_as_root ufw --force reset >/dev/null
-      run_as_root ufw limit 22/tcp >/dev/null  # openssh - ssh
-      run_as_root ufw allow 80/tcp >/dev/null  # haproxy - http
-      run_as_root ufw allow 443/tcp >/dev/null # haproxy - https
-      run_as_root ufw --force enable >/dev/null
-      run_as_root ufw status
-    fi
+    run_as_root ufw deny in on podman0 >/dev/null                                      # deny containers connections to host
+    run_as_root ufw allow 22/tcp >/dev/null                                            # allow ssh connections to host sshd
+    run_as_root ufw route allow out on podman0 to any port 80,443 proto tcp >/dev/null # allow http and https connections to containers
+    run_as_root ufw route allow in on podman0 to any port 53 >/dev/null                # allow containers dns queries to outside
+    run_as_root ufw route allow in on podman0 to any port 443 proto tcp >/dev/null     # allow containers https connections to outside
+    run_as_root ufw --force enable >/dev/null
   fi
+  # disables llmnr and mdns listeners as ufw accepts mdns multicast before user rules letting containers reach the host
+  # copies instead of linking as systemd-resolved runs with ProtectHome and cannot read files in home
+  run_as_root install -Dm644 "$_hostd/gsoci_conf_systemd_resolved.conf" /etc/systemd/resolved.conf.d/gsoci_conf_systemd_resolved.conf
+  is_bootstrap || run_as_root systemctl restart systemd-resolved.service
 }

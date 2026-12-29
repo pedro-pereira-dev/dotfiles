@@ -1,0 +1,24 @@
+[Container]
+AutoUpdate=registry
+ContainerName=proxy-haproxy
+Image=docker.io/library/haproxy:alpine
+Pod=proxy.pod
+
+# config and certificates read-only, no executables on any mount
+Volume=/etc/haproxy/haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro
+Volume=/data/podman/proxy/certs:/var/lib/haproxy:U,noexec,ro
+Volume=/data/podman/proxy/run:/run/haproxy:U,noexec
+
+# drops all capabilities except binding ports below 1024 inside the pod
+AddCapability=NET_BIND_SERVICE
+DropCapability=ALL
+NoNewPrivileges=true
+
+# limits resources and keeps the filesystem read-only without writable temporary directories
+Memory=128m
+PidsLimit=64
+ReadOnly=true
+ReadOnlyTmpfs=false
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,33 @@
+[Container]
+AutoUpdate=registry
+ContainerName=proxy-acme
+Image=docker.io/neilpang/acme.sh:latest
+Pod=proxy.pod
+
+# no executables on any mount, haproxy admin socket directory read-only
+Volume=/data/podman/proxy/acme:/acme.sh:U,noexec
+Volume=/data/podman/proxy/certs:/var/lib/haproxy:U,noexec
+Volume=/data/podman/proxy/run:/run/haproxy:U,noexec,ro
+
+# disables acme.sh self upgrades, deploys certificates to haproxy without restarts
+Environment=ACME_PACKAGED=1 DEPLOY_HAPROXY_HOT_UPDATE=yes DEPLOY_HAPROXY_PEM_PATH=/var/lib/haproxy DEPLOY_HAPROXY_STATS_SOCKET=UNIX:/run/haproxy/admin.sock
+# issues and deploys missing certificates then renews them on the image schedule
+Exec=sh -c "for d in $$DOMAINS; do acme.sh --issue --server letsencrypt --standalone --httpport 8080 -d $$d && acme.sh --deploy --deploy-hook haproxy -d $$d; done; exec /entry.sh daemon"
+
+# drops all capabilities and runs as the unprivileged haproxy user
+DropCapability=ALL
+NoNewPrivileges=true
+User=99:99
+
+# limits resources and keeps the filesystem read-only with a non-executable temporary directory
+Memory=128m
+PidsLimit=64
+ReadOnly=true
+ReadOnlyTmpfs=false
+Tmpfs=/tmp:noexec,nosuid,nodev,size=16m
+
+[Install]
+WantedBy=default.target
+
+[Unit]
+After=proxy-haproxy.service
