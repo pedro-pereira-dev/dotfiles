@@ -1,0 +1,11 @@
+[Pod]
+PodName=utils
+# reachable only by haproxy through the internal network, at the address its linkding and vaultwarden backends point to
+IP=10.89.1.2
+Network=utils.network
+# runs the pod in its own unprivileged uid range
+UserNS=auto
+
+[Service]
+# blocks nested user namespaces inside the pod, reducing the kernel attack surface
+ExecStartPost=/bin/sh -c 'nsenter -U -t "$$(podman inspect --format {{.State.Pid}} utils-infra)" sh -c "echo 0 > /proc/sys/user/max_user_namespaces"'

@@ -3,7 +3,8 @@ access_control:
   rules:
     - domain:
         - ldap.boarede.com
-        - teste.boarede.com
+        - links.boarede.com
+        - vault.boarede.com
       policy: two_factor
 
 authentication_backend:

@@ -15,10 +15,9 @@ _DOMAINS=(
   auth.boarede.com
   ldap.boarede.com
 
-  # test domains
-  gsoci.boarede.com
-  teste.boarede.com
-
+  # utils
+  links.boarede.com
+  vault.boarede.com
 )
 
 dots_setup() {
@@ -93,6 +92,19 @@ dots_sync() {
     run_as_root systemctl restart users-authelia.service
   fi
 
+  # utils
+  link_file --root "$_hostd/gsoci_conf_quadlet_linkding.container" /etc/containers/systemd/utils-linkding.container
+  link_file --root "$_hostd/gsoci_conf_quadlet_utils.network" /etc/containers/systemd/utils.network
+  link_file --root "$_hostd/gsoci_conf_quadlet_utils.pod" /etc/containers/systemd/utils.pod
+  link_file --root "$_hostd/gsoci_conf_quadlet_vaultwarden.container" /etc/containers/systemd/utils-vaultwarden.container
+  run_as_root install -d -m 700 /data/podman/utils /data/podman/utils/linkding /data/podman/utils/vaultwarden
+  run_as_root podman secret exists utils-linkding-superuser-password || openssl rand -hex 64 | tr -d '\n' | run_as_root podman secret create utils-linkding-superuser-password - >/dev/null
+  run_as_root podman secret exists utils-vaultwarden-admin-token || openssl rand -hex 64 | tr -d '\n' | run_as_root podman secret create utils-vaultwarden-admin-token - >/dev/null
+  if ! is_bootstrap; then
+    run_as_root systemctl daemon-reload
+    run_as_root systemctl restart utils-linkding.service utils-pod.service utils-vaultwarden.service
+  fi
+
   # proxy
   link_file --root "$_hostd/gsoci_conf_haproxy.conf" /etc/haproxy/haproxy.cfg
   link_file --root "$_hostd/gsoci_conf_haproxy_authelia.lua" /etc/haproxy/authelia.lua
@@ -113,7 +125,7 @@ dots_sync() {
   if ! is_bootstrap; then
     run_as_root systemctl enable ufw.service >/dev/null
     run_as_root ufw deny in on podman0 >/dev/null                                      # deny containers connections to host
-    run_as_root ufw allow 22/tcp >/dev/null                                            # allow ssh connections to host sshd
+    run_as_root ufw allow proto tcp to 0.0.0.0/0 port 22 >/dev/null                    # allow ipv4 ssh connections to host sshd, containers reach the host over ipv6 link-local
     run_as_root ufw route allow out on podman0 to any port 80,443 proto tcp >/dev/null # allow http and https connections to containers
     run_as_root ufw route allow in on podman0 to any port 53 >/dev/null                # allow containers dns queries to outside
     run_as_root ufw route allow in on podman0 to any port 443 proto tcp >/dev/null     # allow containers https connections to outside

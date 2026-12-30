@@ -1,0 +1,31 @@
+[Container]
+AutoUpdate=registry
+ContainerName=utils-linkding
+Image=ghcr.io/sissbruecker/linkding:latest-alpine
+Pod=utils.pod
+
+# no executables on the data mount
+Volume=/data/podman/utils/linkding:/etc/linkding/data:U,noexec
+
+# creates the admin user on the first start, other users are created in its admin page
+Secret=utils-linkding-superuser-password,type=env,target=LD_SUPERUSER_PASSWORD
+Environment=LD_SUPERUSER_NAME=admin
+# accepts form submissions through the proxy
+Environment=LD_CSRF_TRUSTED_ORIGINS=https://links.boarede.com
+# skips the task runner as it needs root and only fetches favicons, previews and snapshots from the internet
+Environment=LD_DISABLE_BACKGROUND_TASKS=True
+
+# drops all capabilities and runs as the unprivileged www-data user of the image
+DropCapability=ALL
+NoNewPrivileges=true
+User=82:82
+
+# limits resources and keeps the filesystem read-only with a non-executable temporary directory
+Memory=256m
+PidsLimit=64
+ReadOnly=true
+ReadOnlyTmpfs=false
+Tmpfs=/tmp:noexec,nosuid,nodev,size=16m
+
+[Install]
+WantedBy=default.target

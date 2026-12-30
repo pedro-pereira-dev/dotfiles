@@ -1,8 +1,9 @@
 [Pod]
 PodName=proxy
-# joins the internal network to reach the users pod
+# joins the internal networks to reach the users and utils pods
 Network=podman
 Network=users.network
+Network=utils.network
 # publishes only http and https
 PublishPort=80:80
 PublishPort=443:443

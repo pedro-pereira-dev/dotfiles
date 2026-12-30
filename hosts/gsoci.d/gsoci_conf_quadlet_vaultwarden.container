@@ -1,0 +1,31 @@
+[Container]
+AutoUpdate=registry
+ContainerName=utils-vaultwarden
+Image=ghcr.io/dani-garcia/vaultwarden:latest-alpine
+Pod=utils.pod
+
+# no executables on the data mount
+Volume=/data/podman/utils/vaultwarden:/data:U,noexec
+
+Secret=utils-vaultwarden-admin-token
+
+# accounts are only created by invitation from the admin page, which haproxy keeps behind authelia
+Environment=ADMIN_TOKEN_FILE=/run/secrets/utils-vaultwarden-admin-token
+Environment=DOMAIN=https://vault.boarede.com
+Environment=SIGNUPS_ALLOWED=false
+# unprivileged port as the container cannot bind ports below 1024
+Environment=ROCKET_PORT=8080
+
+# drops all capabilities and runs as an unprivileged user
+DropCapability=ALL
+NoNewPrivileges=true
+User=1000:1000
+
+# limits resources and keeps the filesystem read-only without writable temporary directories
+Memory=256m
+PidsLimit=64
+ReadOnly=true
+ReadOnlyTmpfs=false
+
+[Install]
+WantedBy=default.target
