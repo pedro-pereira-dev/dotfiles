@@ -1,0 +1,22 @@
+pages:
+  - columns:
+      - size: full
+        widgets:
+          - groups:
+              - links:
+                  - title: Authelia
+                    url: https://auth.boarede.com
+                  - title: Linkding
+                    url: https://links.boarede.com
+                  - title: LLDAP
+                    url: https://ldap.boarede.com
+                  - title: Stalwart
+                    url: https://stalwart.boarede.com
+                  - title: Vaultwarden
+                    url: https://vault.boarede.com
+            type: bookmarks
+    name: Home
+
+# vaultwarden already listens on the default port of the shared pod
+server:
+  port: 8081

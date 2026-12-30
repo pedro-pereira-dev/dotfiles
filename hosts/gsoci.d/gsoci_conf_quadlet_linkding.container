@@ -7,9 +7,16 @@ Pod=utils.pod
 # no executables on the data mount
 Volume=/data/podman/utils/linkding:/etc/linkding/data:U,noexec
 
-# creates the admin user on the first start, other users are created in its admin page
-Secret=utils-linkding-superuser-password,type=env,target=LD_SUPERUSER_PASSWORD
-Environment=LD_SUPERUSER_NAME=admin
+# signs users in with their lldap account through authelia only
+Secret=users-authelia-oidc-linkding-secret,type=env,target=OIDC_RP_CLIENT_SECRET
+Environment=LD_DISABLE_LOGIN_FORM=True
+Environment=LD_ENABLE_OIDC=True
+Environment=OIDC_OP_AUTHORIZATION_ENDPOINT=https://auth.boarede.com/api/oidc/authorization
+Environment=OIDC_OP_JWKS_ENDPOINT=https://auth.boarede.com/jwks.json
+Environment=OIDC_OP_TOKEN_ENDPOINT=https://auth.boarede.com/api/oidc/token
+Environment=OIDC_OP_USER_ENDPOINT=https://auth.boarede.com/api/oidc/userinfo
+Environment=OIDC_RP_CLIENT_ID=linkding
+Environment=OIDC_USERNAME_CLAIM=preferred_username
 # accepts form submissions through the proxy
 Environment=LD_CSRF_TRUSTED_ORIGINS=https://links.boarede.com
 # skips the task runner as it needs root and only fetches favicons, previews and snapshots from the internet

@@ -16,6 +16,7 @@ Environment=DEPLOY_HAPROXY_PEM_PATH=/var/lib/haproxy
 Environment=DEPLOY_HAPROXY_STATS_SOCKET=UNIX:/run/haproxy/admin.sock
 
 # issues and deploys missing certificates then renews them on the image schedule
+Environment="DOMAINS=auth.boarede.com boarede.com home.boarede.com ldap.boarede.com links.boarede.com stalwart.boarede.com vault.boarede.com www.boarede.com"
 Exec=sh -c "for d in $$DOMAINS; do acme.sh --issue --server letsencrypt --standalone --httpport 8080 -d $$d && acme.sh --deploy --deploy-hook haproxy -d $$d; done; exec /entry.sh daemon"
 
 # drops all capabilities and runs as the unprivileged haproxy user

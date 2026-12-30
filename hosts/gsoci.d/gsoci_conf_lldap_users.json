@@ -5,7 +5,18 @@
 }
 {
   "email": "authelia@boarede.com",
-  "groups": ["authelia", "lldap_strict_readonly"],
+  "groups": ["clients", "lldap_strict_readonly"],
   "id": "authelia",
   "password_file": "/run/secrets/users-authelia-ldap-password"
+}
+{
+  "email": "chuck@boarede.com",
+  "groups": ["admin"],
+  "id": "chuck"
+}
+{
+  "email": "stalwart@boarede.com",
+  "groups": ["clients", "lldap_strict_readonly"],
+  "id": "stalwart",
+  "password_file": "/run/secrets/mail-stalwart-ldap-password"
 }

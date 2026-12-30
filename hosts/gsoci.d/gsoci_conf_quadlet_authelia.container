@@ -10,12 +10,19 @@ Volume=/data/podman/users/authelia:/config:U,noexec
 Volume=/data/podman/users/run:/run/users:U,noexec
 
 Secret=users-authelia-ldap-password
+Secret=users-authelia-oidc-hmac-secret
+Secret=users-authelia-oidc-jwks-key
+Secret=users-authelia-oidc-linkding-digest
+Secret=users-authelia-oidc-vaultwarden-digest
 Secret=users-authelia-session-secret
 Secret=users-authelia-storage-encryption-key
 
 Environment=AUTHELIA_AUTHENTICATION_BACKEND_LDAP_PASSWORD_FILE=/run/secrets/users-authelia-ldap-password
+Environment=AUTHELIA_IDENTITY_PROVIDERS_OIDC_HMAC_SECRET_FILE=/run/secrets/users-authelia-oidc-hmac-secret
 Environment=AUTHELIA_SESSION_SECRET_FILE=/run/secrets/users-authelia-session-secret
 Environment=AUTHELIA_STORAGE_ENCRYPTION_KEY_FILE=/run/secrets/users-authelia-storage-encryption-key
+# lets the config read the openid connect secrets from files
+Environment=X_AUTHELIA_CONFIG_FILTERS=template
 
 # moves one-time codes to the journal as authelia cannot write notifications to stdout
 Exec=sh -c "while sleep 1; do [ -s /config/notification.txt ] && cat /config/notification.txt && : > /config/notification.txt; done & exec authelia"

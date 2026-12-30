@@ -7,12 +7,21 @@ Pod=utils.pod
 # no executables on the data mount
 Volume=/data/podman/utils/vaultwarden:/data:U,noexec
 
+Secret=users-authelia-oidc-vaultwarden-secret
 Secret=utils-vaultwarden-admin-token
 
-# accounts are only created by invitation from the admin page, which haproxy keeps behind authelia
+# haproxy keeps the admin page behind authelia
 Environment=ADMIN_TOKEN_FILE=/run/secrets/utils-vaultwarden-admin-token
 Environment=DOMAIN=https://vault.boarede.com
 Environment=SIGNUPS_ALLOWED=false
+# signs users in with their lldap account through authelia only, creating their account on the first sign in
+# vaultwarden keeps its own sessions, as renewing them at authelia needs a consent prompt on every sign in
+Environment=SSO_AUTH_ONLY_NOT_SESSION=true
+Environment=SSO_AUTHORITY=https://auth.boarede.com
+Environment=SSO_CLIENT_ID=vaultwarden
+Environment=SSO_CLIENT_SECRET_FILE=/run/secrets/users-authelia-oidc-vaultwarden-secret
+Environment=SSO_ENABLED=true
+Environment=SSO_ONLY=true
 # unprivileged port as the container cannot bind ports below 1024
 Environment=ROCKET_PORT=8080
 

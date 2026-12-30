@@ -1,2 +1,4 @@
 { "name": "admin" }
-{ "name": "authelia" }
+{ "name": "clients" }
+{ "name": "mail" }
+{ "name": "user" }

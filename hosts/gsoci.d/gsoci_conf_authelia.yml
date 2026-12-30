@@ -1,9 +1,17 @@
 access_control:
   default_policy: deny
   rules:
+    # allows stalwart sign in page to fetch translations and branding without cookies
+    - domain: stalwart.boarede.com
+      policy: bypass
+      resources:
+        - ^/branding\?lang=[A-Za-z-]+$
+        - ^/ui-l10n-[0-9A-Za-z-]+\.json$
     - domain:
+        - home.boarede.com
         - ldap.boarede.com
         - links.boarede.com
+        - stalwart.boarede.com
         - vault.boarede.com
       policy: two_factor
 
@@ -13,18 +21,39 @@ authentication_backend:
     base_dn: dc=boarede,dc=com
     implementation: lldap
     user: uid=authelia,ou=people,dc=boarede,dc=com
-  # the bind user is read-only, passwords are changed in lldap
   password_change:
     disable: true
   password_reset:
     disable: true
 
-# one-time codes are moved from this file to the journal by the container
+# provides oidc integration with ldap accounts
+identity_providers:
+  oidc:
+    clients:
+      - authorization_policy: two_factor
+        client_id: linkding
+        client_name: Linkding
+        client_secret: '{{ secret "/run/secrets/users-authelia-oidc-linkding-digest" }}'
+        consent_mode: implicit
+        redirect_uris:
+          - https://links.boarede.com/oidc/callback/
+        token_endpoint_auth_method: client_secret_post
+      - authorization_policy: two_factor
+        client_id: vaultwarden
+        client_name: Vaultwarden
+        client_secret: '{{ secret "/run/secrets/users-authelia-oidc-vaultwarden-digest" }}'
+        consent_mode: implicit
+        redirect_uris:
+          - https://vault.boarede.com/identity/connect/oidc-signin
+    jwks:
+      - key: |
+          {{- secret "/run/secrets/users-authelia-oidc-jwks-key" | nindent 10 }}
+
+# redirects totp codes are from this file to the journal by the container exec command
 notifier:
   filesystem:
     filename: /config/notification.txt
 
-# the pod has no route to the internet
 ntp:
   disable_startup_check: true
 

@@ -5,5 +5,5 @@ DisableDNS=true
 Subnet=10.89.0.0/24
 # keeps dynamic allocations away from the static address of the users pod
 IPRange=10.89.0.128/25
-# no route to the host or the internet, only the proxy pod joins it
+# no route to the host or the internet, only the mail and proxy pods join it
 Internal=true

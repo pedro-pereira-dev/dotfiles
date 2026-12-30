@@ -1,0 +1,35 @@
+[Container]
+AutoUpdate=registry
+ContainerName=mail-stalwart
+Image=docker.io/stalwartlabs/stalwart:v1
+Pod=mail.pod
+
+# data store location read-only and outside the configuration volume of the image, no executables on the data mount
+Volume=/etc/stalwart/config.json:/etc/stalwart.json:ro
+Volume=/data/podman/mail/stalwart:/var/lib/stalwart:U,noexec
+
+# administrator that applies the configuration plan, only accepted in recovery mode where no mail listener is open
+Secret=mail-stalwart-admin-password,type=env,target=STALWART_ADMIN_PASSWORD
+Entrypoint=sh
+Exec=-c '[ -z "$$STALWART_RECOVERY_MODE" ] || export STALWART_RECOVERY_ADMIN=admin:$$STALWART_ADMIN_PASSWORD; exec stalwart --config /etc/stalwart.json'
+# address haproxy serves the web interface at, as sign in is only accepted there
+# read-only lldap user stalwart looks accounts up with
+Secret=mail-stalwart-ldap-password,type=env,target=STALWART_LDAP_PASSWORD
+Environment=STALWART_PUBLIC_URL=https://stalwart.boarede.com
+
+# drops all capabilities except binding ports below 1024 inside the pod
+# runs as an unprivileged user inside the uid range of the pod, which the stalwart user of the image exceeds
+AddCapability=NET_BIND_SERVICE
+DropCapability=ALL
+NoNewPrivileges=true
+User=1000:1000
+
+# limits resources and keeps the filesystem read-only with a non-executable temporary directory
+Memory=1g
+PidsLimit=256
+ReadOnly=true
+ReadOnlyTmpfs=false
+Tmpfs=/tmp:noexec,nosuid,nodev,size=64m
+
+[Install]
+WantedBy=default.target

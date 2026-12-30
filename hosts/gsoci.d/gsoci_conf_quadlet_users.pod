@@ -1,6 +1,6 @@
 [Pod]
 PodName=users
-# reachable only by haproxy through the internal network, at the address its lldap backend points to
+# reachable only by haproxy and stalwart through the internal network, at the address they reach lldap
 IP=10.89.0.2
 Network=users.network
 # runs the pod in its own unprivileged uid range

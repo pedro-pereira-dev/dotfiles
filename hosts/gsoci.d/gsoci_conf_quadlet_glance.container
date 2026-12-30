@@ -1,0 +1,22 @@
+[Container]
+AutoUpdate=registry
+ContainerName=utils-glance
+Image=docker.io/glanceapp/glance:latest
+Pod=utils.pod
+
+# config read-only
+Volume=/etc/glance/glance.yml:/app/config/glance.yml:ro
+
+# drops all capabilities and runs as an unprivileged user
+DropCapability=ALL
+NoNewPrivileges=true
+User=1000:1000
+
+# limits resources and keeps the filesystem read-only without writable temporary directories
+Memory=128m
+PidsLimit=64
+ReadOnly=true
+ReadOnlyTmpfs=false
+
+[Install]
+WantedBy=default.target

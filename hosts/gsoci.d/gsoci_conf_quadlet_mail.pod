@@ -1,0 +1,14 @@
+[Pod]
+PodName=mail
+# reachable only by haproxy through the internal network, at the address its stalwart backends point to
+Network=mail.network:ip=10.89.2.2
+# joins the default network to deliver mail and fetch its certificate
+Network=podman
+# joins the internal network of the users pod to authenticate accounts against lldap
+Network=users.network
+# runs the pod in its own unprivileged uid range
+UserNS=auto
+
+[Service]
+# blocks nested user namespaces inside the pod, reducing the kernel attack surface
+ExecStartPost=/bin/sh -c 'nsenter -U -t "$$(podman inspect --format {{.State.Pid}} mail-infra)" sh -c "echo 0 > /proc/sys/user/max_user_namespaces"'

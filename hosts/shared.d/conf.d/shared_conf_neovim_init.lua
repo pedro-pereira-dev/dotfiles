@@ -109,6 +109,8 @@ local formatters_by_ft = {
 	css = { "prettier" },
 	less = { "prettier" },
 	scss = { "prettier" },
+	-- json
+	json = { "prettier" },
 	-- lua
 	lua = { "stylua" },
 	-- vue with typescript support
@@ -117,6 +119,8 @@ local formatters_by_ft = {
 	typescript = { "prettier" },
 	typescriptreact = { "prettier" },
 	vue = { "prettier" },
+	-- yaml
+	yaml = { "prettier" },
 }
 
 local linters_by_ft = {
