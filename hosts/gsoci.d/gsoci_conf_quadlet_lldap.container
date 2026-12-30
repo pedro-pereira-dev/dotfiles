@@ -1,0 +1,38 @@
+[Container]
+AutoUpdate=registry
+ContainerName=users-lldap
+Image=docker.io/lldap/lldap:latest-alpine-rootless
+Pod=users.pod
+
+# bootstrap config read-only, no executables on any mount
+Volume=/etc/lldap/groups.json:/bootstrap/group-configs/groups.json:ro
+Volume=/etc/lldap/users.json:/bootstrap/user-configs/users.json:ro
+Volume=/data/podman/users/lldap:/data:U,noexec
+
+Secret=users-authelia-ldap-password
+Secret=users-lldap-admin-password
+Secret=users-lldap-jwt-secret
+Secret=users-lldap-key-seed
+
+# ldap only reachable inside the pod
+Environment=LLDAP_JWT_SECRET_FILE=/run/secrets/users-lldap-jwt-secret
+Environment=LLDAP_KEY_SEED_FILE=/run/secrets/users-lldap-key-seed
+Environment=LLDAP_LDAP_BASE_DN=dc=boarede,dc=com
+Environment=LLDAP_LDAP_HOST=127.0.0.1
+# resets the admin password to the secret on every start
+Environment=LLDAP_FORCE_LDAP_USER_PASS_RESET=always
+Environment=LLDAP_LDAP_USER_PASS_FILE=/run/secrets/users-lldap-admin-password
+
+# drops all capabilities, the image already runs as the unprivileged lldap user
+DropCapability=ALL
+NoNewPrivileges=true
+
+# limits resources and keeps the filesystem read-only with a non-executable temporary directory
+Memory=128m
+PidsLimit=64
+ReadOnly=true
+ReadOnlyTmpfs=false
+Tmpfs=/tmp:noexec,nosuid,nodev,size=16m
+
+[Install]
+WantedBy=default.target

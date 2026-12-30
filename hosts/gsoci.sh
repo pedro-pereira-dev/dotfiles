@@ -8,12 +8,17 @@ _SWAP_SIZE=+4G
 _ROOT_SIZE=''
 
 _DOMAINS=(
-  # root domains
   boarede.com
   www.boarede.com
+
+  # users
+  auth.boarede.com
+  ldap.boarede.com
+
   # test domains
   gsoci.boarede.com
   teste.boarede.com
+
 )
 
 dots_setup() {
@@ -62,8 +67,35 @@ dots_sync() {
   link_file "$_confd/shared_conf_bash_bashrc_set_prompt.sh" "$HOME/.bashrc.d/set_prompt.sh"
   link_file "$_confd/shared_conf_bash_profile.sh" "$HOME/.bash_profile"
 
+  # users
+  link_file --root "$_hostd/gsoci_conf_authelia.yml" /etc/authelia/configuration.yml
+  link_file --root "$_hostd/gsoci_conf_lldap_groups.json" /etc/lldap/groups.json
+  link_file --root "$_hostd/gsoci_conf_lldap_users.json" /etc/lldap/users.json
+  link_file --root "$_hostd/gsoci_conf_quadlet_authelia.container" /etc/containers/systemd/users-authelia.container
+  link_file --root "$_hostd/gsoci_conf_quadlet_lldap.container" /etc/containers/systemd/users-lldap.container
+  link_file --root "$_hostd/gsoci_conf_quadlet_users.network" /etc/containers/systemd/users.network
+  link_file --root "$_hostd/gsoci_conf_quadlet_users.pod" /etc/containers/systemd/users.pod
+  # socket directory readable by the haproxy pod, which runs in another uid range
+  run_as_root install -d -m 755 /data/podman/users/run
+  run_as_root install -d -m 700 /data/podman/users /data/podman/users/authelia /data/podman/users/lldap
+  # generates missing secrets
+  run_as_root podman secret exists users-authelia-ldap-password || openssl rand -hex 64 | tr -d '\n' | run_as_root podman secret create users-authelia-ldap-password - >/dev/null
+  run_as_root podman secret exists users-authelia-session-secret || openssl rand -hex 64 | tr -d '\n' | run_as_root podman secret create users-authelia-session-secret - >/dev/null
+  run_as_root podman secret exists users-authelia-storage-encryption-key || openssl rand -hex 64 | tr -d '\n' | run_as_root podman secret create users-authelia-storage-encryption-key - >/dev/null
+  run_as_root podman secret exists users-lldap-admin-password || openssl rand -hex 64 | tr -d '\n' | run_as_root podman secret create users-lldap-admin-password - >/dev/null
+  run_as_root podman secret exists users-lldap-jwt-secret || openssl rand -hex 64 | tr -d '\n' | run_as_root podman secret create users-lldap-jwt-secret - >/dev/null
+  run_as_root podman secret exists users-lldap-key-seed || openssl rand -hex 64 | tr -d '\n' | run_as_root podman secret create users-lldap-key-seed - >/dev/null
+  if ! is_bootstrap; then
+    run_as_root systemctl daemon-reload
+    run_as_root systemctl restart users-lldap.service users-pod.service
+    # creates missing groups and the read-only user authelia binds with before starting it
+    run_as_root podman exec users-lldap sh -c "LLDAP_ADMIN_PASSWORD=\$(cat /run/secrets/users-lldap-admin-password) /app/bootstrap.sh" >/dev/null
+    run_as_root systemctl restart users-authelia.service
+  fi
+
   # proxy
   link_file --root "$_hostd/gsoci_conf_haproxy.conf" /etc/haproxy/haproxy.cfg
+  link_file --root "$_hostd/gsoci_conf_haproxy_authelia.lua" /etc/haproxy/authelia.lua
   link_file --root "$_hostd/gsoci_conf_quadlet_acme.container" /etc/containers/systemd/proxy-acme.container
   link_file --root "$_hostd/gsoci_conf_quadlet_haproxy.container" /etc/containers/systemd/proxy-haproxy.container
   link_file --root "$_hostd/gsoci_conf_quadlet_proxy.pod" /etc/containers/systemd/proxy.pod

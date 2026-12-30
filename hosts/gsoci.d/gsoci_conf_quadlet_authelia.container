@@ -1,0 +1,38 @@
+[Container]
+AutoUpdate=registry
+ContainerName=users-authelia
+Image=ghcr.io/authelia/authelia:latest
+Pod=users.pod
+
+# config read-only, no executables on any mount
+Volume=/etc/authelia/configuration.yml:/config/configuration.yml:ro
+Volume=/data/podman/users/authelia:/config:U,noexec
+Volume=/data/podman/users/run:/run/users:U,noexec
+
+Secret=users-authelia-ldap-password
+Secret=users-authelia-session-secret
+Secret=users-authelia-storage-encryption-key
+
+Environment=AUTHELIA_AUTHENTICATION_BACKEND_LDAP_PASSWORD_FILE=/run/secrets/users-authelia-ldap-password
+Environment=AUTHELIA_SESSION_SECRET_FILE=/run/secrets/users-authelia-session-secret
+Environment=AUTHELIA_STORAGE_ENCRYPTION_KEY_FILE=/run/secrets/users-authelia-storage-encryption-key
+
+# moves one-time codes to the journal as authelia cannot write notifications to stdout
+Exec=sh -c "while sleep 1; do [ -s /config/notification.txt ] && cat /config/notification.txt && : > /config/notification.txt; done & exec authelia"
+
+# drops all capabilities and runs as the unprivileged user of the lldap image
+DropCapability=ALL
+NoNewPrivileges=true
+User=1000:1000
+
+# limits resources and keeps the filesystem read-only without writable temporary directories
+Memory=256m
+PidsLimit=64
+ReadOnly=true
+ReadOnlyTmpfs=false
+
+[Install]
+WantedBy=default.target
+
+[Unit]
+After=users-lldap.service

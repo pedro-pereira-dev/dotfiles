@@ -1,0 +1,11 @@
+[Pod]
+PodName=users
+# reachable only by haproxy through the internal network, at the address its lldap backend points to
+IP=10.89.0.2
+Network=users.network
+# runs the pod in its own unprivileged uid range
+UserNS=auto
+
+[Service]
+# blocks nested user namespaces inside the pod, reducing the kernel attack surface
+ExecStartPost=/bin/sh -c 'nsenter -U -t "$$(podman inspect --format {{.State.Pid}} users-infra)" sh -c "echo 0 > /proc/sys/user/max_user_namespaces"'

@@ -5,9 +5,11 @@ Image=docker.io/library/haproxy:alpine
 Pod=proxy.pod
 
 # config and certificates read-only, no executables on any mount
+Volume=/etc/haproxy/authelia.lua:/usr/local/etc/haproxy/authelia.lua:ro
 Volume=/etc/haproxy/haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro
 Volume=/data/podman/proxy/certs:/var/lib/haproxy:U,noexec,ro
 Volume=/data/podman/proxy/run:/run/haproxy:U,noexec
+Volume=/data/podman/users/run:/run/users:noexec,ro
 
 # drops all capabilities except binding ports below 1024 inside the pod
 AddCapability=NET_BIND_SERVICE

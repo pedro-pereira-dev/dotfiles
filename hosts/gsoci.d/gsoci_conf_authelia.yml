@@ -1,0 +1,40 @@
+access_control:
+  default_policy: deny
+  rules:
+    - domain:
+        - ldap.boarede.com
+        - teste.boarede.com
+      policy: two_factor
+
+authentication_backend:
+  ldap:
+    address: ldap://127.0.0.1:3890
+    base_dn: dc=boarede,dc=com
+    implementation: lldap
+    user: uid=authelia,ou=people,dc=boarede,dc=com
+  # the bind user is read-only, passwords are changed in lldap
+  password_change:
+    disable: true
+  password_reset:
+    disable: true
+
+# one-time codes are moved from this file to the journal by the container
+notifier:
+  filesystem:
+    filename: /config/notification.txt
+
+# the pod has no route to the internet
+ntp:
+  disable_startup_check: true
+
+server:
+  address: unix:///run/users/authelia.sock?umask=0111
+
+session:
+  cookies:
+    - authelia_url: https://auth.boarede.com
+      domain: boarede.com
+
+storage:
+  local:
+    path: /config/db.sqlite3

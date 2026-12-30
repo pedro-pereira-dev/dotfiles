@@ -1,7 +1,7 @@
 [Container]
 AutoUpdate=registry
 ContainerName=proxy-acme
-Image=docker.io/neilpang/acme.sh:latest
+Image=ghcr.io/acmesh-official/acme.sh:latest
 Pod=proxy.pod
 
 # no executables on any mount, haproxy admin socket directory read-only
@@ -10,7 +10,11 @@ Volume=/data/podman/proxy/certs:/var/lib/haproxy:U,noexec
 Volume=/data/podman/proxy/run:/run/haproxy:U,noexec,ro
 
 # disables acme.sh self upgrades, deploys certificates to haproxy without restarts
-Environment=ACME_PACKAGED=1 DEPLOY_HAPROXY_HOT_UPDATE=yes DEPLOY_HAPROXY_PEM_PATH=/var/lib/haproxy DEPLOY_HAPROXY_STATS_SOCKET=UNIX:/run/haproxy/admin.sock
+Environment=ACME_PACKAGED=1
+Environment=DEPLOY_HAPROXY_HOT_UPDATE=yes
+Environment=DEPLOY_HAPROXY_PEM_PATH=/var/lib/haproxy
+Environment=DEPLOY_HAPROXY_STATS_SOCKET=UNIX:/run/haproxy/admin.sock
+
 # issues and deploys missing certificates then renews them on the image schedule
 Exec=sh -c "for d in $$DOMAINS; do acme.sh --issue --server letsencrypt --standalone --httpport 8080 -d $$d && acme.sh --deploy --deploy-hook haproxy -d $$d; done; exec /entry.sh daemon"
 

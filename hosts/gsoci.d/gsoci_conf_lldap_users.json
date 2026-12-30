@@ -1,0 +1,11 @@
+{
+  "email": "admin@boarede.com",
+  "groups": ["admin", "lldap_admin"],
+  "id": "admin"
+}
+{
+  "email": "authelia@boarede.com",
+  "groups": ["authelia", "lldap_strict_readonly"],
+  "id": "authelia",
+  "password_file": "/run/secrets/users-authelia-ldap-password"
+}
