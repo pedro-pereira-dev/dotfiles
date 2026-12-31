@@ -109,12 +109,15 @@ dots_sync() {
 
   # firewall
   sync_module basic_firewall
-  run_as_root ufw deny in on podman0 >/dev/null                                                 # deny containers connections to host
-  run_as_root ufw allow proto tcp to 0.0.0.0/0 port 22 >/dev/null                               # allow ipv4 ssh connections to host sshd, containers reach the host over ipv6 link-local
-  run_as_root ufw route allow out on podman0 to any port 25,80,443,465,993 proto tcp >/dev/null # allow http, https and mail connections to containers
-  run_as_root ufw route allow in on podman0 to any port 53 >/dev/null                           # allow containers dns queries to outside
-  run_as_root ufw route allow in on podman0 to any port 25,443 proto tcp >/dev/null             # allow containers smtp and https connections to outside
-  run_as_root ufw --force enable >/dev/null
+  # ufw needs the running kernel netfilter modules, which the bootstrap chroot does not have
+  if ! is_bootstrap; then
+    run_as_root ufw deny in on podman0 >/dev/null                                                 # deny containers connections to host
+    run_as_root ufw allow proto tcp to 0.0.0.0/0 port 22 >/dev/null                               # allow ipv4 ssh connections to host sshd, containers reach the host over ipv6 link-local
+    run_as_root ufw route allow out on podman0 to any port 25,80,443,465,993 proto tcp >/dev/null # allow http, https and mail connections to containers
+    run_as_root ufw route allow in on podman0 to any port 53 >/dev/null                           # allow containers dns queries to outside
+    run_as_root ufw route allow in on podman0 to any port 25,443 proto tcp >/dev/null             # allow containers smtp and https connections to outside
+    run_as_root ufw --force enable >/dev/null
+  fi
   # disables llmnr and mdns listeners as ufw accepts mdns multicast before user rules letting containers reach the host
   # copies instead of linking as systemd-resolved runs with ProtectHome and cannot read files in home
   run_as_root install -Dm644 "$_hostd/gsoci_conf_systemd_resolved.conf" /etc/systemd/resolved.conf.d/gsoci_conf_systemd_resolved.conf

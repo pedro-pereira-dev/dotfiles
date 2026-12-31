@@ -64,8 +64,10 @@ chmod 0440 /etc/sudoers.d/bootstrap
 curl -fsSL ${DOTFILES_URL/github.com/raw.githubusercontent.com}/$DOTFILES_BRANCH/dots |
   DOTFILES_BRANCH=$DOTFILES_BRANCH DOTFILES_URL=$DOTFILES_URL DOTS_BOOTSTRAP=1 DOTS_FETCHED= \
   bash -s -- install --host $_host
+_status=\$?
 
 rm -f /etc/sudoers.d/bootstrap
+exit \$_status
 EOF
 
   ln -sf /run/systemd/resolve/stub-resolv.conf /mnt/etc/resolv.conf
