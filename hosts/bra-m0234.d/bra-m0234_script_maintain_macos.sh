@@ -20,6 +20,8 @@ _confirm() {
 
 _is_in_sync() { [[ $_updates == *'No new software available'* ]]; }
 
+command -v softwareupdate >/dev/null || exit 0
+
 # lists available updates
 _updates=$(softwareupdate --list 2>&1)
 

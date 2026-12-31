@@ -9,15 +9,15 @@ for _arg; do
 done
 
 if [[ ":$PATH:" != *":$HOME/.local/bin:"* ]]; then export PATH="$HOME/.local/bin:$PATH"; fi
-
 _run() { if command -v "$1" >/dev/null; then "$@" || _status=1; fi; }
 
+# macos
 _run maintain-macos "$@"
 _run maintain-homebrew "$@"
 _run maintain-podman-machine "$@"
 
+# gentoo
 _run maintain-portage "$@"
-
 _run maintain-podman "$@"
 
 if ((_check)); then exit "$_status"; fi

@@ -39,6 +39,9 @@ _list_remove() {
 _prepend_path() { if [[ -d $1 && ":$PATH:" != *":$1:"* ]]; then export PATH="$1:$PATH"; fi; }
 _prepend_path /opt/homebrew/bin
 _prepend_path /opt/homebrew/sbin
+
+command -v brew >/dev/null || exit 0
+
 export HOMEBREW_NO_ENV_HINTS=1
 ((_force)) && export HOMEBREW_NO_ASK=1
 

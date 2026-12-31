@@ -37,6 +37,7 @@ _main() {
   shift || true
 
   for _script in \
+    "$DOTS_ROOT"/modules/*.sh \
     "$DOTS_ROOT"/scripts/*.sh; do
     source "$_script"
   done

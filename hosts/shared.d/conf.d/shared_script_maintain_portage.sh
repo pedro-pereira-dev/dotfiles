@@ -19,14 +19,16 @@ _run_as_root() {
   fi
 }
 
+command -v emerge >/dev/null || exit 0
+
 # updates
 [[ -d /var/db/repos/gentoo/.git ]] || _run_as_root rm -fr /var/db/repos/gentoo
 if ((_check)); then _run_as_root emaint sync -A >/dev/null 2>&1 || true; else _run_as_root emaint sync -A || true; fi
 
 # tracks changes to packages declarative definition
 _install=() _remove=()
-if [[ -f /etc/portage/package.declare ]]; then
-  _declared=$(sed -E -e '/^[[:space:]]*([#]|$)/d' -e 's/[[:space:]]+#.*$//' /etc/portage/package.declare | sort -u)
+if [[ -d /etc/portage/package.declare ]]; then
+  _declared=$(sed -E -e '/^[[:space:]]*([#]|$)/d' -e 's/[[:space:]]+#.*$//' /etc/portage/package.declare/* | sort -u)
   _installed=$(sort -u /var/lib/portage/world)
   mapfile -t _install < <(comm -23 <(printf '%s\n' "$_declared") <(printf '%s\n' "$_installed") | grep . || true)
   mapfile -t _remove < <(comm -13 <(printf '%s\n' "$_declared") <(printf '%s\n' "$_installed") | grep . || true)
@@ -38,7 +40,10 @@ if ((_check)); then
   exit 0
 fi
 
-_run_as_root emerge "$_ask" -DNuv @world "${_install[@]}" || { _rc=$?; ((_rc == 130)) || exit "$_rc"; }
+_run_as_root emerge "$_ask" -DNuv @world "${_install[@]}" || {
+  _rc=$?
+  ((_rc == 130)) || exit "$_rc"
+}
 ((${#_remove[@]} == 0)) || _run_as_root emerge "$_ask" --deselect "${_remove[@]}" || true
 _run_as_root emerge "$_ask" -cv || true
 

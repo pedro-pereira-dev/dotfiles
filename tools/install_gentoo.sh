@@ -113,8 +113,8 @@ _make_jobs=$(nproc)
 if [ "$_make_jobs" -gt "$_ram_jobs" ]; then _make_jobs=$_ram_jobs; fi
 if [ "$_make_jobs" -lt 1 ]; then _make_jobs=1; fi
 
-mkdir -p /mnt/etc/portage/env
-echo '*/* installer_make.conf' >/mnt/etc/portage/package.env
+mkdir -p /mnt/etc/portage/env /mnt/etc/portage/package.env /mnt/etc/portage/package.license /mnt/etc/portage/package.use
+echo '*/* installer_make.conf' >/mnt/etc/portage/package.env/00_install_gentoo.conf
 {
   echo '# compiler flags targetting system'
   echo 'RUSTFLAGS="$RUSTFLAGS -C target-cpu=native"'
@@ -151,12 +151,12 @@ ln -sf "/usr/share/zoneinfo/$_timezone" /mnt/etc/localtime
 
 mkdir -p /mnt/etc/kernel
 echo "root=UUID=$(blkid -s UUID -o value "$_root_dev") rw quiet" >/mnt/etc/kernel/cmdline
-echo 'sys-apps/systemd boot ukify' >/mnt/etc/portage/package.use
-echo 'sys-kernel/installkernel dracut systemd-boot ukify uki' >>/mnt/etc/portage/package.use
+echo 'sys-apps/systemd boot ukify' >/mnt/etc/portage/package.use/00_install_gentoo.conf
+echo 'sys-kernel/installkernel dracut systemd-boot ukify uki' >>/mnt/etc/portage/package.use/00_install_gentoo.conf
 chroot /mnt /bin/bash -c 'emerge --ask=n sys-kernel/installkernel'
 chroot /mnt /bin/bash -c 'bootctl install'
 
-echo 'sys-kernel/linux-firmware @BINARY-REDISTRIBUTABLE' >/mnt/etc/portage/package.license
+echo 'sys-kernel/linux-firmware @BINARY-REDISTRIBUTABLE' >/mnt/etc/portage/package.license/00_install_gentoo.conf
 chroot /mnt /bin/bash -c 'emerge --ask=n sys-kernel/gentoo-kernel-bin sys-kernel/linux-firmware'
 chroot /mnt /bin/bash -c 'eselect news read --quiet all'
 

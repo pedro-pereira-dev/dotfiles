@@ -20,6 +20,8 @@ _confirm() {
 
 _is_in_sync() { [[ $_updates == *'No updates available'* ]]; }
 
+command -v podman >/dev/null || exit 0
+
 # creates and starts the machine, which --check reports as out of sync
 _state=$(podman machine inspect --format '{{.State}}' 2>/dev/null || true)
 if [[ $_state != running ]]; then
