@@ -57,10 +57,7 @@ dots_sync() {
   fi
 
   # bash
-  link_file "$_confd/shared_conf_bash_bashrc.sh" "$HOME/.bashrc"
-  link_file "$_confd/shared_conf_bash_bashrc_prepend_path.sh" "$HOME/.bashrc.d/prepend_path.sh"
-  link_file "$_confd/shared_conf_bash_bashrc_set_prompt.sh" "$HOME/.bashrc.d/set_prompt.sh"
-  link_file "$_confd/shared_conf_bash_profile.sh" "$HOME/.bash_profile"
+  sync_module basic_shell
 
   # terminal emulator
   link_file "$_confd/shared_conf_alacritty.toml" "$HOME/.config/alacritty/alacritty.toml"

@@ -17,23 +17,12 @@ dots_setup() {
 dots_sync() {
   link_file "$DOTFILES_WORKSPACE/dots" "$HOME/.local/bin/dots"
 
-  local _confd=$DOTFILES_WORKSPACE/hosts/shared.d/conf.d
   local _hostd=$DOTFILES_WORKSPACE/hosts/gsoci.d
-  local _servicesd=$DOTFILES_WORKSPACE/hosts/shared.d/services.d
 
-  # gentoo
-  sync_module_basic_gentoo gsoci "$@"
-
-  # sshd
-  link_file "$_confd/shared_conf_ssh_authorized_keys.conf" "$HOME/.ssh/authorized_keys"
-  link_file --root "$_servicesd/sshd/shared_conf_sshd.conf" '/etc/ssh/sshd_config.d/shared_conf_sshd.conf'
-  run_as_root systemctl enable sshd.service
-
-  # bash
-  link_file "$_confd/shared_conf_bash_bashrc.sh" "$HOME/.bashrc"
-  link_file "$_confd/shared_conf_bash_bashrc_prepend_path.sh" "$HOME/.bashrc.d/prepend_path.sh"
-  link_file "$_confd/shared_conf_bash_bashrc_set_prompt.sh" "$HOME/.bashrc.d/set_prompt.sh"
-  link_file "$_confd/shared_conf_bash_profile.sh" "$HOME/.bash_profile"
+  # modules
+  sync_module basic_gentoo gsoci "$@"
+  sync_module basic_shell
+  sync_module basic_sshd
 
   # users
   link_file --root "$_hostd/gsoci_conf_authelia.yml" /etc/authelia/configuration.yml
@@ -119,7 +108,7 @@ dots_sync() {
   fi
 
   # firewall
-  run_as_root systemctl enable ufw.service >/dev/null
+  sync_module basic_firewall
   run_as_root ufw deny in on podman0 >/dev/null                                                 # deny containers connections to host
   run_as_root ufw allow proto tcp to 0.0.0.0/0 port 22 >/dev/null                               # allow ipv4 ssh connections to host sshd, containers reach the host over ipv6 link-local
   run_as_root ufw route allow out on podman0 to any port 25,80,443,465,993 proto tcp >/dev/null # allow http, https and mail connections to containers

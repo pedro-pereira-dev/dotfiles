@@ -21,27 +21,17 @@ dots_sync() {
 
   local _confd=$DOTFILES_WORKSPACE/hosts/shared.d/conf.d
   local _hostd=$DOTFILES_WORKSPACE/hosts/gldell.d
-  local _servicesd=$DOTFILES_WORKSPACE/hosts/shared.d/services.d
 
-  # gentoo
-  sync_module_basic_gentoo gldell "$@"
+  # modules
+  sync_module basic_gentoo gldell "$@"
+  sync_module basic_shell
+  sync_module basic_sshd
 
   # network
   run_as_root install -Dm644 "$_hostd/gldell_conf_systemd_networkd.conf" '/etc/systemd/network/gldell_conf_systemd_networkd.network'
   run_as_root systemctl enable iwd.service systemd-networkd.service systemd-resolved.service
   is_bootstrap || run_as_root systemctl restart iwd.service systemd-networkd.service systemd-resolved.service
   is_bootstrap || run_as_root networkctl reload
-
-  # bash
-  link_file "$_confd/shared_conf_bash_bashrc.sh" "$HOME/.bashrc"
-  link_file "$_confd/shared_conf_bash_bashrc_prepend_path.sh" "$HOME/.bashrc.d/prepend_path.sh"
-  link_file "$_confd/shared_conf_bash_bashrc_set_prompt.sh" "$HOME/.bashrc.d/set_prompt.sh"
-  link_file "$_confd/shared_conf_bash_profile.sh" "$HOME/.bash_profile"
-
-  # sshd
-  link_file --root "$_servicesd/sshd/shared_conf_sshd.conf" '/etc/ssh/sshd_config.d/shared_conf_sshd.conf'
-  run_as_root systemctl enable sshd.service
-  is_bootstrap || run_as_root systemctl restart sshd.service
 
   # graphical
   link_file "$_confd/shared_conf_alacritty.toml" "$HOME/.config/alacritty/alacritty.toml"
@@ -52,7 +42,6 @@ dots_sync() {
 
   # tools
   link_file "$_confd/shared_conf_git_gitconfig.ini" "$HOME/.gitconfig"
-  link_file "$_confd/shared_conf_ssh_authorized_keys.conf" "$HOME/.ssh/authorized_keys"
   link_file "$_confd/shared_conf_ssh_config.conf" "$HOME/.ssh/config"
   link_file "$_confd/shared_conf_tmux.conf" "$HOME/.config/tmux/tmux.conf"
 
@@ -62,8 +51,8 @@ dots_sync() {
   link_file "$_confd/shared_script_neovim_reloadable.sh" "$HOME/.local/bin/nvim-reloadable"
 
   # firewall
+  sync_module basic_firewall
   if ! is_bootstrap; then
-    run_as_root systemctl enable ufw.service >/dev/null
     if ! run_as_root ufw status | grep -qx 'Status: active' ||
       [[ $(run_as_root ufw show added | tail -n +2) != 'ufw limit 22/tcp' ]]; then
       run_as_root ufw --force reset >/dev/null
