@@ -6,7 +6,7 @@ is_bootstrap() { [[ -n ${DOTS_BOOTSTRAP-} ]]; }
 _get_partition() { lsblk -nro NAME,TYPE "$1" | awk -v n="$2" '$2 == "part" && $1 ~ n"$" {print "/dev/"$1; exit}'; }
 
 dots_bootstrap() {
-  local _host _password
+  local _host _netboot _password
 
   _host=$(select_host "$@") || return 1
   _password=$(_get_parameter --password "$@") || { printf 'missing required argument --password\n' >&2 && return 1; }
@@ -37,6 +37,11 @@ dots_bootstrap() {
       --keymap pt-latin9 \
       --timezone Europe/Lisbon \
       ${_DESKTOP:+--desktop}
+
+  _netboot=netboot.xyz.efi
+  [[ $(uname -m) == aarch64 ]] && _netboot=netboot.xyz-arm64.efi
+  mkdir -p /mnt/boot/EFI/netboot
+  curl -Lfs "https://boot.netboot.xyz/ipxe/$_netboot" -o "/mnt/boot/EFI/netboot/$_netboot"
 
   rm -f /mnt/etc/resolv.conf
   cp -L /etc/resolv.conf /mnt/etc/resolv.conf

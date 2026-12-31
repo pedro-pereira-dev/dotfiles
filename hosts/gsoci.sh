@@ -36,16 +36,10 @@ dots_sync() {
   link_file "$_confd/shared_script_update.sh" "$HOME/.local/bin/update"
   [[ " $* " == *' --skip '* ]] || "$HOME/.local/bin/update" --force
 
-  # boot
-  run_as_root mkdir -p /boot/EFI/netboot
-  run_as_root curl -Lfs https://boot.netboot.xyz/ipxe/netboot.xyz-arm64.efi -o /boot/EFI/netboot/netboot.xyz-arm64.efi
-
   # sshd
   link_file "$_confd/shared_conf_ssh_authorized_keys.conf" "$HOME/.ssh/authorized_keys"
   link_file --root "$_servicesd/sshd/shared_conf_sshd.conf" '/etc/ssh/sshd_config.d/shared_conf_sshd.conf'
-  is_bootstrap || run_as_root systemctl daemon-reload
   run_as_root systemctl enable sshd.service
-  is_bootstrap || run_as_root systemctl restart sshd.service
 
   # bash
   link_file "$_confd/shared_conf_bash_bashrc.sh" "$HOME/.bashrc"
