@@ -23,9 +23,13 @@ dots_sync() {
   local _hostd=$DOTFILES_WORKSPACE/hosts/gldell.d
 
   # modules
-  sync_module basic_gentoo gldell "$@"
-  sync_module basic_shell
-  sync_module basic_sshd
+  setup_module basic_gentoo gldell
+  setup_module basic_firewall
+  setup_module basic_sshd
+  [[ " $* " == *' --skip '* ]] || "$HOME/.local/bin/update" --force
+  configure_module basic_firewall
+  configure_module basic_shell
+  configure_module basic_sshd
 
   # network
   run_as_root install -Dm644 "$_hostd/gldell_conf_systemd_networkd.conf" '/etc/systemd/network/gldell_conf_systemd_networkd.network'
@@ -49,16 +53,4 @@ dots_sync() {
   link_file "$_confd/shared_conf_neovim_init.lua" "$HOME/.config/nvim/init.lua"
   link_file "$_confd/shared_script_code.sh" "$HOME/.local/bin/code"
   link_file "$_confd/shared_script_neovim_reloadable.sh" "$HOME/.local/bin/nvim-reloadable"
-
-  # firewall
-  sync_module basic_firewall
-  if ! is_bootstrap; then
-    if ! run_as_root ufw status | grep -qx 'Status: active' ||
-      [[ $(run_as_root ufw show added | tail -n +2) != 'ufw limit 22/tcp' ]]; then
-      run_as_root ufw --force reset >/dev/null
-      run_as_root ufw limit 22/tcp >/dev/null # openssh - ssh
-      run_as_root ufw --force enable >/dev/null
-      run_as_root ufw status
-    fi
-  fi
 }

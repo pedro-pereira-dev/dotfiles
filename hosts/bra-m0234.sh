@@ -57,7 +57,7 @@ dots_sync() {
   fi
 
   # bash
-  sync_module basic_shell
+  configure_module basic_shell
 
   # terminal emulator
   link_file "$_confd/shared_conf_alacritty.toml" "$HOME/.config/alacritty/alacritty.toml"

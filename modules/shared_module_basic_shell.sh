@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-sync_module_basic_shell() {
+configure_module_basic_shell() {
   local _moduled=$DOTFILES_WORKSPACE/modules/basic_shell.d
 
   link_file "$_moduled/basic_shell_conf_bash_bashrc.sh" "$HOME/.bashrc"
