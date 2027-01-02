@@ -38,8 +38,8 @@ dots_bootstrap() {
       --timezone Europe/Lisbon \
       ${_DESKTOP:+--desktop}
 
-  _netboot=netboot.xyz.efi
   [[ $(uname -m) == aarch64 ]] && _netboot=netboot.xyz-arm64.efi
+  [[ $(uname -m) == amd64 ]] && _netboot=netboot.xyz.efi
   mkdir -p /mnt/boot/EFI/netboot
   curl -Lfs "https://boot.netboot.xyz/ipxe/$_netboot" -o "/mnt/boot/EFI/netboot/$_netboot"
 
@@ -51,22 +51,26 @@ env-update && source /etc/profile
 emerge --ask=n -1n app-admin/sudo dev-vcs/git
 
 mkdir -p /etc/sudoers.d
-echo '%wheel ALL=(ALL:ALL) ALL' > /etc/sudoers.d/00_wheel
-chmod 0440 /etc/sudoers.d/00_wheel
+echo '%wheel ALL=(ALL:ALL) ALL' > /etc/sudoers.d/00_dots_cmd_bootstrap_wheel
+chmod 0440 /etc/sudoers.d/00_dots_cmd_bootstrap_wheel
 
 groupadd -f wheel
 useradd -G wheel -ms /bin/bash $_USER
 echo '$_USER:$_password' | chpasswd
 
-echo '$_USER ALL=(ALL:ALL) NOPASSWD: ALL' > /etc/sudoers.d/bootstrap
-chmod 0440 /etc/sudoers.d/bootstrap
+echo '$_USER ALL=(ALL:ALL) NOPASSWD: ALL' > /etc/sudoers.d/99_dots_cmd_bootstrap_wheel_temp
+chmod 0440 /etc/sudoers.d/99_dots_cmd_bootstrap_wheel_temp
 
 curl -fsSL ${DOTFILES_URL/github.com/raw.githubusercontent.com}/$DOTFILES_BRANCH/dots |
-  DOTFILES_BRANCH=$DOTFILES_BRANCH DOTFILES_URL=$DOTFILES_URL DOTS_BOOTSTRAP=1 DOTS_FETCHED= \
+  DOTFILES_BRANCH=$DOTFILES_BRANCH \
+  DOTFILES_URL=$DOTFILES_URL \
+  DOTS_BOOTSTRAP=1 \
+  DOTS_FETCHED= \
   bash -s -- install --host $_host
 _status=\$?
 
-rm -f /etc/sudoers.d/bootstrap
+eselect news read --quiet all
+rm -f /etc/sudoers.d/99_dots_cmd_bootstrap_wheel_temp
 exit \$_status
 EOF
 

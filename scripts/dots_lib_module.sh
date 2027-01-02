@@ -1,6 +1,11 @@
 #!/usr/bin/env bash
 
-sync_module() {
-  source "$DOTS_ROOT/modules/shared_module_$1.sh"
-  "sync_module_$1" "${@:2}"
+configure_module() {
+  source "$DOTS_ROOT/modules/shared_module_$1.sh" &&
+    "configure_module_$1" "${@:2}"
+}
+
+setup_module() {
+  source "$DOTS_ROOT/modules/shared_module_$1.sh" &&
+    "setup_module_$1" "${@:2}"
 }

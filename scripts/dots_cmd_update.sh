@@ -7,7 +7,7 @@ dots_update() {
     mkdir -p "$(dirname "$DOTFILES_WORKSPACE")"
     git clone -b "$DOTFILES_BRANCH" "$DOTFILES_URL" "$DOTFILES_WORKSPACE"
 
-  # updates, discarding changes
+  # updates, discarding any change
   else
     git -C "$DOTFILES_WORKSPACE" fetch origin --prune
     git -C "$DOTFILES_WORKSPACE" checkout -f -B "$DOTFILES_BRANCH" "origin/$DOTFILES_BRANCH"

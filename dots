@@ -1,9 +1,4 @@
 #!/usr/bin/env bash
-
-# attempts to run script from the same execution directory - ie running from /tmp
-# if scripts do not exist, tries running from the workspace directory - ie running from cloned dotfiles workspace
-# if no workspace directory exists, sets up the latest tarball on a temporary directory
-# sources scripts and execute the appropriate dots command from the temporary directory
 set -euo pipefail
 
 _main() {
@@ -12,16 +7,21 @@ _main() {
   export DOTFILES_WORKSPACE=${DOTFILES_WORKSPACE:-$HOME/workspace/personal/dotfiles}
 
   local _command _script _root="" _tmp
+
   # guards against curl | bash command
   if [[ -n ${BASH_SOURCE[0]-} && -f ${BASH_SOURCE[0]} ]]; then
-    _root=$(cd "$(dirname "${BASH_SOURCE[0]}")" 2>/dev/null && pwd) ||
-      _root=""
+    _root=$(cd "$(dirname "${BASH_SOURCE[0]}")" 2>/dev/null && pwd) || _root=""
   fi
+  export DOTS_ROOT="$_root"
 
+  # skips if dots is being run from a different workspace than the default
+  # and there is no default workspace, otherwise run dots from the default workspace
   if [[ ! -d $_root/scripts && -x $DOTFILES_WORKSPACE/dots && -d $DOTFILES_WORKSPACE/scripts ]]; then
     exec "$DOTFILES_WORKSPACE/dots" "$@"
   fi
 
+  # if the workspace is missing scripts, downloads latest tarball
+  # and delegates execution to the dots inside the downloaded workspace
   if [[ ! -d $_root/scripts ]]; then
     if [[ -n ${DOTS_FETCHED-} ]]; then return 1; fi
     export DOTS_FETCHED=1
@@ -32,14 +32,14 @@ _main() {
     exec "$_tmp/dots" "$@"
   fi
 
-  export DOTS_ROOT="$_root"
-  _command=${1-}
-  shift || true
-
+  # sources all auxiliary scripts and functions
   for _script in \
     "$DOTS_ROOT"/scripts/*.sh; do
     source "$_script"
   done
+
+  _command=${1-}
+  shift || true
 
   if ! declare -F "dots_$_command" >/dev/null; then
     printf 'Usage: dots <bootstrap|update|sync|install> [OPTIONS]\n' >&2
